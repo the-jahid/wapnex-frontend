@@ -1,6 +1,6 @@
 export const site = {
   name: "Wapnex",
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://wapnex.com").replace(/\/$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.wapnex.com").replace(/\/$/, ""),
   signupUrl: process.env.NEXT_PUBLIC_SIGNUP_URL ?? "/signup",
   title: "Free WhatsApp AI Chatbot Maker – No Meta API, No Code | Wapnex",
   socialTitle: "Wapnex – Free WhatsApp AI Chatbot Maker (No Meta API, No Code)",
