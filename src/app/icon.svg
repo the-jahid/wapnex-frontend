@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Wapnex WN</title>
+  <path fill="#008961" d="M18 0H46C57 0 64 7 64 18V41C64 52 57 59 46 59H22L5.7 63.8C3 64.6 1.4 63.1 2.2 60.4L4.6 53.6C1.7 50.4 0 46.1 0 41V18C0 7 7 0 18 0Z"/>
+  <g fill="none" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="#fff" d="M8 17 12 42 19 24 25 42 29 17"/>
+    <path stroke="#c4ffe5" d="M35 42 39 17 52 42 56 17"/>
+  </g>
+</svg>
