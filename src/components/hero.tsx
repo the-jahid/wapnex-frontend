@@ -9,7 +9,7 @@ const benefits = [
   { icon: Clock3, title: "24/7 replies", detail: "Even outside business hours" },
 ];
 
-function AssistantArt() {
+export function AssistantArt() {
   return (
     <figure className="assistant-art" aria-label="Example of a customer asking Wapnex about opening hours">
       <div className="assistant-disc" />

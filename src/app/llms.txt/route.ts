@@ -1,3 +1,4 @@
+import { posts } from "@/lib/blog";
 import { comparison, faqs, features, site, steps, useCases } from "@/lib/site";
 
 export function GET() {
@@ -41,6 +42,11 @@ ${useCases.map((u) => `- **${u.title}:** ${u.text}`).join("\n")}
 ## FAQ
 
 ${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+## Wapnex blog
+
+- [All guides](${site.url}/blog)
+${posts.map((post) => `- [${post.title}](${site.url}/blog/${post.slug}) — ${post.description}`).join("\n")}
 
 ## Links
 

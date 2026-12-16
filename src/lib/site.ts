@@ -1,6 +1,8 @@
 export const site = {
   name: "Wapnex",
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.wapnex.com").replace(/\/$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://wapnex.com")
+    .replace(/\/$/, "")
+    .replace(/^https:\/\/www\.wapnex\.com$/, "https://wapnex.com"),
   signupUrl: process.env.NEXT_PUBLIC_SIGNUP_URL ?? "/signup",
   title: "Free WhatsApp AI Chatbot Maker – No Meta API, No Code | Wapnex",
   socialTitle: "Wapnex – Free WhatsApp AI Chatbot Maker (No Meta API, No Code)",
@@ -28,11 +30,12 @@ export const site = {
 } as const;
 
 export const nav = [
-  { href: "#how-it-works", label: "How it works" },
-  { href: "#features", label: "Features" },
-  { href: "#use-cases", label: "Use cases" },
-  { href: "#compare", label: "Compare" },
-  { href: "#faq", label: "FAQ" },
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/#features", label: "Features" },
+  { href: "/#use-cases", label: "Use cases" },
+  { href: "/#compare", label: "Compare" },
+  { href: "/#faq", label: "FAQ" },
+  { href: "/blog", label: "Blog" },
 ] as const;
 
 export const steps = [
