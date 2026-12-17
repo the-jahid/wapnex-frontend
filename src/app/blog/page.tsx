@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { AssistantArt } from "@/components/hero";
 import { StructuredData } from "@/components/json-ld";
-import { blog, posts } from "@/lib/blog";
+import { blog, industryPosts, posts } from "@/lib/blog";
 import { site } from "@/lib/site";
 import { blogMetadata, formatDate } from "./metadata";
 
@@ -16,6 +16,14 @@ export default function BlogPage() {
       <header>
         <p className="eyebrow">Wapnex blog</p>
         <h1>{blog.title}</h1>
+        <details className="blog-industries">
+          <summary>Browse by industry</summary>
+          <nav aria-label="Industry guides">
+            {industryPosts.map(({ slug, category }) => (
+              <Link key={slug} href={`/blog/${slug}`}>{category}</Link>
+            ))}
+          </nav>
+        </details>
       </header>
       <div className="blog-list">
         {posts.map((post, index) => (

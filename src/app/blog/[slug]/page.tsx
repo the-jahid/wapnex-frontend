@@ -4,14 +4,34 @@ import { notFound } from "next/navigation";
 import { StructuredData } from "@/components/json-ld";
 import { findPost, posts, type Post } from "@/lib/blog";
 import { site } from "@/lib/site";
+import { cleaning } from "../_articles/cleaning";
 import { comparison } from "../_articles/comparison";
+import { dealerships } from "../_articles/dealerships";
+import { dental } from "../_articles/dental";
 import { ecommerce } from "../_articles/ecommerce";
+import { education } from "../_articles/education";
+import { florists } from "../_articles/florists";
+import { gyms } from "../_articles/gyms";
+import { hotels } from "../_articles/hotels";
 import { messages } from "../_articles/messages";
+import { realEstate } from "../_articles/real-estate";
+import { restaurants } from "../_articles/restaurants";
+import { salons } from "../_articles/salons";
 import { setup } from "../_articles/setup";
 import { training } from "../_articles/training";
 import { blogMetadata, formatDate } from "../metadata";
 
 const articles = {
+  "whatsapp-appointment-booking-for-salons": salons,
+  "whatsapp-chatbot-for-restaurants": restaurants,
+  "whatsapp-chatbot-for-real-estate": realEstate,
+  "whatsapp-chatbot-for-dental-clinics": dental,
+  "whatsapp-chatbot-for-hotels": hotels,
+  "whatsapp-chatbot-for-car-dealerships": dealerships,
+  "whatsapp-chatbot-for-education": education,
+  "whatsapp-chatbot-for-gyms": gyms,
+  "whatsapp-chatbot-for-cleaning-services": cleaning,
+  "whatsapp-chatbot-for-florists": florists,
   "free-whatsapp-ai-chatbot-without-api": setup,
   "whatsapp-business-auto-reply-messages": messages,
   "wapnex-vs-whatsapp-business-app-and-api": comparison,
@@ -89,6 +109,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
             isPartOf: { "@type": "Blog", "@id": `${site.url}/blog#blog`, url: `${site.url}/blog` },
             headline: post.title,
             description: post.description,
+            abstract: post.intro,
             image: `${url}/opengraph-image`,
             datePublished: post.published,
             author: publisher,

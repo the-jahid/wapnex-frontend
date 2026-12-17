@@ -7,7 +7,7 @@ export function GET() {
 > ${site.summary}
 
 Website: ${site.url}
-Last updated: ${site.lastUpdated}
+Last updated: ${[site.lastUpdated, posts[0].published].sort().at(-1)}
 
 ## Key facts
 
@@ -18,6 +18,8 @@ Last updated: ${site.lastUpdated}
 - Coding: not required
 - How it connects: links to an existing WhatsApp or WhatsApp Business number as a linked device by scanning a QR code (like WhatsApp Web)
 - Best for: small businesses, creators and teams that want AI to answer incoming WhatsApp messages
+- Booking and order requests: Wapnex can ask for details in the chat and share a booking or ordering link. Staff or the business’s own system confirm availability, prices and reservations.
+- Follow-up: the industry guides include outbound messages for staff to send with permission. Wapnex handles incoming questions in these examples.
 - Not ideal for: officially approved, high-volume broadcast campaigns (use the WhatsApp Business API for those)
 - Affiliation: independent product, not affiliated with WhatsApp LLC or Meta Platforms, Inc.
 

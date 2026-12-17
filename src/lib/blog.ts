@@ -1,10 +1,114 @@
 export const blog = {
   title: "WhatsApp AI chatbot guides",
   description:
-    "Practical guides from Wapnex for small businesses. Build a WhatsApp AI chatbot, write better auto-replies and test how it handles real customer questions.",
+    "Build a WhatsApp AI chatbot with Wapnex. Find industry guides, sample conversations and templates for appointment booking, orders and lead follow-up.",
 };
 
+export const industryPosts = [
+  {
+    slug: "whatsapp-appointment-booking-for-salons",
+    title: "WhatsApp appointment booking for salons with an AI chatbot",
+    category: "Salons & spas",
+    published: "2026-12-17",
+    description:
+      "Set up Wapnex to handle salon booking requests, check service times and explain rescheduling. Copy a salon prompt and a WhatsApp appointment reminder.",
+    intro:
+      "A salon can use Wapnex to answer WhatsApp booking enquiries around the clock. The AI assistant asks which service the client wants, checks your booking rules and offers your booking link. Your calendar or receptionist confirms the appointment.",
+  },
+  {
+    slug: "whatsapp-chatbot-for-restaurants",
+    title: "WhatsApp chatbot for restaurants and takeaway orders",
+    category: "Restaurants",
+    published: "2026-12-17",
+    description:
+      "Handle food orders and table requests on WhatsApp with Wapnex. Try a menu prompt, a corrected takeaway order and a kitchen confirmation message.",
+    intro:
+      "A restaurant WhatsApp chatbot can answer menu questions and collect a takeaway order while the kitchen is busy. Teach Wapnex to repeat the dishes, quantities, changes and pickup time in one message. Staff check the ticket before accepting the order.",
+  },
+  {
+    slug: "whatsapp-chatbot-for-real-estate",
+    title: "How to qualify real estate leads with a WhatsApp chatbot",
+    category: "Real estate",
+    published: "2026-12-17",
+    description:
+      "Use Wapnex to qualify inbound property leads, clarify budgets and arrange viewing requests. Copy a WhatsApp follow-up message for your next listing.",
+    intro:
+      "A real estate WhatsApp chatbot can turn “Is this still available?” into a viewing request your agent can act on. Wapnex can ask for the listing, location, budget and move date, then leave availability and viewing times for the agent to verify.",
+  },
+  {
+    slug: "whatsapp-chatbot-for-dental-clinics",
+    title: "WhatsApp chatbot for dental clinic appointment enquiries",
+    category: "Dental clinics",
+    published: "2026-12-17",
+    description:
+      "Give dental patients the right booking link, reception hours and directions with Wapnex. Try three front desk replies that keep private details out of chat.",
+    intro:
+      "A dental clinic can use a WhatsApp AI chatbot for public front desk questions, including where to book, when reception opens and how to get there. Wapnex can direct people to the clinic’s approved booking channel for appointments and changes.",
+  },
+  {
+    slug: "whatsapp-chatbot-for-hotels",
+    title: "WhatsApp chatbot for hotels and direct booking enquiries",
+    category: "Hotels",
+    published: "2026-12-17",
+    description:
+      "Answer hotel guests in their language with Wapnex. Learn how to clarify late arrivals, room requests and check-in dates before sending a booking link.",
+    intro:
+      "A hotel WhatsApp chatbot can answer guest questions in their own language and help them choose the right dates for a direct booking. Wapnex can explain check-in rules, ask about the stay and share your booking page for live rates and room availability.",
+  },
+  {
+    slug: "whatsapp-chatbot-for-car-dealerships",
+    title: "WhatsApp lead follow-up for car dealerships and test drives",
+    category: "Car dealerships",
+    published: "2026-12-17",
+    description:
+      "Use a WhatsApp AI agent to handle inbound car enquiries. Copy three outbound messages for test drive requests, confirmations and sales follow-up.",
+    intro:
+      "Use Wapnex to answer incoming WhatsApp messages about a car and ask which model, branch and test drive time the buyer wants. A salesperson checks the vehicle and sends the follow-up the buyer requested. The examples below cover both sides of that conversation.",
+  },
+  {
+    slug: "whatsapp-chatbot-for-education",
+    title: "WhatsApp chatbot for education and course admissions",
+    category: "Education",
+    published: "2026-12-17",
+    description:
+      "Answer admissions enquiries about course fees, evening classes and demo lessons. Use a Wapnex prompt and a sample timetable for a training institute.",
+    intro:
+      "A WhatsApp chatbot for education can compare published courses and answer admissions questions after the office closes. Give Wapnex the fees, dates and attendance rules for each class. An admissions adviser can then confirm a demo lesson or an open seat.",
+  },
+  {
+    slug: "whatsapp-chatbot-for-gyms",
+    title: "WhatsApp chatbot for gym trials and membership enquiries",
+    category: "Gyms & fitness",
+    published: "2026-12-17",
+    description:
+      "Help gym leads choose a trial class, compare membership prices and request a spot on WhatsApp. Copy a Wapnex prompt and a post-trial follow-up.",
+    intro:
+      "A gym can use Wapnex to answer membership questions and help new visitors request a trial class on WhatsApp. The AI agent can explain which sessions qualify for a trial, compare pass prices and ask when the visitor wants to attend.",
+  },
+  {
+    slug: "whatsapp-chatbot-for-cleaning-services",
+    title: "WhatsApp chatbot for cleaning quotes and booking requests",
+    category: "Cleaning services",
+    published: "2026-12-17",
+    description:
+      "Turn a house cleaning enquiry into a quote request with Wapnex. Collect room counts, extras and a finish time, then send a clear WhatsApp estimate.",
+    intro:
+      "A WhatsApp AI chatbot for cleaning services can ask about the job before you quote it. Wapnex can collect the area, type of clean, room count, extras and deadline in the chat. Your team can then check travel time, crew availability and price.",
+  },
+  {
+    slug: "whatsapp-chatbot-for-florists",
+    title: "WhatsApp chatbot for florists and flower delivery orders",
+    category: "Florists",
+    published: "2026-12-17",
+    description:
+      "Manage same-day flower delivery requests on WhatsApp. Teach Wapnex your delivery fees and cutoffs, then use a substitution message to confirm changes.",
+    intro:
+      "A florist can use Wapnex to answer WhatsApp order enquiries about delivery areas, bouquet prices and same-day cutoffs. Ask about the delivery deadline and total budget first. The florist checks the stems and driver schedule before taking payment.",
+  },
+] as const;
+
 export const posts = [
+  ...industryPosts,
   {
     slug: "free-whatsapp-ai-chatbot-without-api",
     title: "How to build a free WhatsApp AI chatbot without an API key",
