@@ -1,8 +1,12 @@
 import type { MetadataRoute } from "next";
-import { posts } from "@/lib/blog";
+import { blogLanguages, blogs } from "@/lib/blog";
 import { site } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const languages = Object.fromEntries(
+    Object.entries(blogLanguages).map(([lang, path]) => [lang, site.url + path]),
+  );
+  const lastUpdate = Object.values(blogs).flatMap(({ posts }) => posts.map((post) => post.published)).sort().at(-1);
   return [
     {
       url: site.url,
@@ -10,10 +14,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 1,
     },
-    { url: `${site.url}/blog`, lastModified: posts[0].published },
-    ...posts.map((post) => ({
-      url: `${site.url}/blog/${post.slug}`,
-      lastModified: post.published,
-    })),
+    ...Object.values(blogs).flatMap(({ path, posts }) => [
+      { url: site.url + path, lastModified: lastUpdate, alternates: { languages } },
+      ...posts.map((post) => ({
+        url: `${site.url}${path}/${post.slug}`,
+        lastModified: post.published,
+      })),
+    ]),
   ];
 }

@@ -15,6 +15,13 @@ const display = Plus_Jakarta_Sans({
   subsets: ["latin"],
 });
 
+const socialImage = {
+  url: "/opengraph-image",
+  width: 1200,
+  height: 630,
+  alt: "Wapnex – Free WhatsApp AI Chatbot Maker. No Meta API key, no code, 100% free.",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: site.title, template: `%s | ${site.name}` },
@@ -33,11 +40,13 @@ export const metadata: Metadata = {
     title: site.socialTitle,
     description: site.description,
     locale: "en_US",
+    images: [socialImage],
   },
   twitter: {
     card: "summary_large_image",
     title: site.socialTitle,
     description: site.description,
+    images: [socialImage],
   },
   robots: {
     index: true,
@@ -58,9 +67,9 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export function SiteDocument({ children, lang = "en" }: { children: React.ReactNode; lang?: string }) {
   return (
-    <html lang="en" id="top" className={`${geistSans.variable} ${display.variable} antialiased`}>
+    <html lang={lang} id="top" className={`${geistSans.variable} ${display.variable} antialiased`}>
       <body className="min-h-full font-sans">
         <ClerkProvider
           signInUrl="/login"

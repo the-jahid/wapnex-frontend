@@ -1,11 +1,7 @@
 import { ImageResponse } from "next/og";
 import { MetadataLogo } from "@/components/metadata-logo";
 
-export const alt = "Wapnex – Free WhatsApp AI Chatbot Maker. No Meta API key, no code, 100% free.";
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
-
-export default function OpengraphImage() {
+export function GET() {
   return new ImageResponse(
     (
       <div
@@ -37,6 +33,6 @@ export default function OpengraphImage() {
         </div>
       </div>
     ),
-    size,
+    { width: 1200, height: 630 },
   );
 }

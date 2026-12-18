@@ -1,3 +1,5 @@
+import { brazilianPosts, italianPosts } from "./blog-localized";
+
 export const blog = {
   title: "WhatsApp AI chatbot guides",
   description:
@@ -161,7 +163,75 @@ export const posts = [
   },
 ] as const;
 
-export type Post = (typeof posts)[number];
+export const blogs = {
+  en: {
+    ...blog,
+    posts,
+    path: "/blog",
+    locale: "en",
+    label: "English",
+    by: "By",
+    contents: "On this page",
+    read: "Read guide",
+    back: "Wapnex blog",
+    guides: "All guides",
+    languages: "Blog languages",
+    action: "Try the Wapnex demo",
+  },
+  it: {
+    posts: italianPosts,
+    path: "/it/blog",
+    locale: "it-IT",
+    label: "Italiano",
+    title: "Chatbot WhatsApp con IA per le imprese italiane",
+    description: "Crea gratis un chatbot WhatsApp con Wapnex, senza scrivere codice. Scegli il tuo settore e prova le istruzioni e i messaggi di esempio.",
+    by: "A cura di",
+    contents: "In questa guida",
+    read: "Leggi la guida",
+    back: "Blog di Wapnex",
+    guides: "Tutte le guide in italiano",
+    languages: "Lingue del blog",
+    action: "Crea il tuo chatbot gratis",
+    related: "Altre guide per la tua attività",
+    skip: "Vai al contenuto",
+    login: "Accedi",
+    signup: "Inizia gratis",
+    top: "Torna su",
+    home: "Pagina iniziale di Wapnex",
+    disclosure: "Wapnex è indipendente e non è affiliata a WhatsApp LLC o a Meta Platforms, Inc.",
+  },
+  "pt-br": {
+    posts: brazilianPosts,
+    path: "/pt-br/blog",
+    locale: "pt-BR",
+    label: "Português (Brasil)",
+    title: "Chatbot com IA no WhatsApp para empresas no Brasil",
+    description: "Crie um chatbot com IA no WhatsApp grátis, sem programar. Escolha seu setor e teste os exemplos de atendimento e as instruções no Wapnex.",
+    by: "Por",
+    contents: "Neste guia",
+    read: "Ler o guia",
+    back: "Blog do Wapnex",
+    guides: "Todos os guias em português",
+    languages: "Idiomas do blog",
+    action: "Crie seu chatbot grátis",
+    related: "Mais guias de atendimento",
+    skip: "Ir para o conteúdo",
+    login: "Entrar",
+    signup: "Comece grátis",
+    top: "Voltar ao topo",
+    home: "Página inicial do Wapnex",
+    disclosure: "O Wapnex é independente e não tem vínculo com o WhatsApp LLC ou com a Meta Platforms, Inc.",
+  },
+} as const;
+
+export type Blog = (typeof blogs)[keyof typeof blogs];
+export type Post = Blog["posts"][number];
+export type EnglishPost = (typeof posts)[number];
+
+export const blogLanguages = Object.fromEntries([
+  ...Object.values(blogs).map(({ locale, path }) => [locale, path]),
+  ["x-default", blogs.en.path],
+]);
 
 export function findPost(slug: string) {
   return posts.find((post) => post.slug === slug);

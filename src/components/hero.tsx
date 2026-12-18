@@ -9,9 +9,16 @@ const benefits = [
   { icon: Clock3, title: "24/7 replies", detail: "Even outside business hours" },
 ];
 
-export function AssistantArt() {
+const samples = {
+  en: ["Example of a customer asking Wapnex about opening hours", "Hi! Are you open today? 👋", "Yes! We’re open until 8 PM 😊", "9:41 AM", "Read"],
+  "it-IT": ["Esempio di risposta sugli orari", "Ciao! Oggi siete aperti? 👋", "Sì, fino alle 20 😊", "09:41", "Letto"],
+  "pt-BR": ["Exemplo de resposta sobre horários", "Oi! Vocês abrem hoje? 👋", "Sim, até as 20h 😊", "09:41", "Lida"],
+};
+
+export function AssistantArt({ locale = "en" }: { locale?: keyof typeof samples }) {
+  const [label, question, answer, time, read] = samples[locale];
   return (
-    <figure className="assistant-art" aria-label="Example of a customer asking Wapnex about opening hours">
+    <figure className="assistant-art" aria-label={label}>
       <div className="assistant-disc" />
       <svg viewBox="0 0 600 540" className="art-accents" fill="none" aria-hidden="true">
         <path d="M87 214C15 327 41 438 129 445M436 464C564 418 584 282 546 205"
@@ -43,12 +50,12 @@ export function AssistantArt() {
         </svg>
       </div>
       <div className="sample-message question">
-        <span>Hi! Are you open today? 👋</span>
-        <small>9:41 AM</small>
+        <span>{question}</span>
+        <small>{time}</small>
       </div>
       <div className="sample-message answer">
-        <span>Yes! We’re open until 8 PM 😊</span>
-        <small>9:41 AM <CheckCheck size={16} color="#248bc5" aria-label="Read" /></small>
+        <span>{answer}</span>
+        <small>{time} <CheckCheck size={16} color="#248bc5" aria-label={read} /></small>
       </div>
     </figure>
   );

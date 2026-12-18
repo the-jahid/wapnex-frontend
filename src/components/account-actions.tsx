@@ -31,15 +31,19 @@ export function StartLink({ compact = false }: { compact?: boolean }) {
   );
 }
 
-export function AccountActions() {
+export function AccountActions({ login = "Log in", signup }: { login?: string; signup?: string }) {
   const { isSignedIn } = useAuth();
 
   if (isSignedIn) return <UserButton />;
 
   return (
     <>
-      <Link href="/login" className="login-link">Log in</Link>
-      <StartLink compact />
+      <Link href="/login" className="login-link">{login}</Link>
+      {signup ? (
+        <Link href={site.signupUrl} className="action action-header">
+          {signup} <ArrowRight size={17} aria-hidden="true" />
+        </Link>
+      ) : <StartLink compact />}
     </>
   );
 }

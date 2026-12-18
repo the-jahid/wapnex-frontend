@@ -1,13 +1,15 @@
-import { posts } from "@/lib/blog";
+import { blogs } from "@/lib/blog";
 import { comparison, faqs, features, site, steps, useCases } from "@/lib/site";
 
 export function GET() {
+  const editions = Object.values(blogs);
+  const published = editions.flatMap(({ posts }) => posts.map((post) => post.published));
   const body = `# ${site.name}
 
 > ${site.summary}
 
 Website: ${site.url}
-Last updated: ${[site.lastUpdated, posts[0].published].sort().at(-1)}
+Last updated: ${[site.lastUpdated, ...published].sort().at(-1)}
 
 ## Key facts
 
@@ -47,8 +49,10 @@ ${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
 
 ## Wapnex blog
 
-- [All guides](${site.url}/blog)
-${posts.map((post) => `- [${post.title}](${site.url}/blog/${post.slug}) — ${post.description}`).join("\n")}
+${editions.map(({ label, title, path, guides, posts }) => `### ${label} — ${title}
+
+- [${guides}](${site.url}${path})
+${posts.map((post) => `- [${post.title}](${site.url}${path}/${post.slug}) — ${post.intro}`).join("\n")}`).join("\n\n")}
 
 ## Links
 

@@ -1,9 +1,9 @@
 import { ImageResponse } from "next/og";
 import { MetadataLogo } from "@/components/metadata-logo";
-import { blog, type Post } from "@/lib/blog";
+import { blog, type Blog, type Post } from "@/lib/blog";
 import { site } from "@/lib/site";
 
-export function blogImage(post?: Post) {
+export function blogImage(post?: Post | Blog) {
   return new ImageResponse(
     (
       <div style={{
@@ -16,7 +16,7 @@ export function blogImage(post?: Post) {
           {site.name}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          <div style={{ fontSize: 32, color: "#047857" }}>{post?.category ?? "Blog"}</div>
+          <div style={{ fontSize: 32, color: "#047857" }}>{post && "category" in post ? post.category : "Blog"}</div>
           <div style={{ fontSize: 76, lineHeight: 1.1, letterSpacing: -2, fontWeight: 700 }}>
             {post?.title ?? blog.title}
           </div>
