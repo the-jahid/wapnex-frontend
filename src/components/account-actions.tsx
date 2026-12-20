@@ -1,25 +1,26 @@
 "use client";
 
-import { UserButton, useAuth, useClerk } from "@clerk/nextjs";
-import { ArrowRight, UserRound } from "lucide-react";
+import { UserButton, useAuth } from "@clerk/nextjs";
+import { ArrowRight, LayoutDashboard } from "lucide-react";
 import Link from "next/link";
-import { site } from "@/lib/site";
+import { AuthLink } from "./auth-link";
 
-export function StartLink({ compact = false }: { compact?: boolean }) {
+export function StartLink({ compact = false, className = compact ? "action action-header" : "action action-primary" }: {
+  compact?: boolean;
+  className?: string;
+}) {
   const { isSignedIn } = useAuth();
-  const { openUserProfile } = useClerk();
-  const className = compact ? "action action-header" : "action action-primary";
 
   if (isSignedIn) {
     return (
-      <button type="button" className={className} onClick={() => openUserProfile()}>
-        <UserRound size={18} aria-hidden="true" /> My account
-      </button>
+      <Link href="/dashboard" className={className}>
+        <LayoutDashboard size={18} aria-hidden="true" /> Dashboard
+      </Link>
     );
   }
 
   return (
-    <Link href={site.signupUrl} className={className}>
+    <AuthLink mode="signup" className={className}>
       {compact ? (
         <>
           <span className="max-[561px]:hidden">Get started free</span>
@@ -27,22 +28,29 @@ export function StartLink({ compact = false }: { compact?: boolean }) {
         </>
       ) : "Build a free chatbot"}
       <ArrowRight size={compact ? 17 : 20} aria-hidden="true" />
-    </Link>
+    </AuthLink>
   );
 }
 
 export function AccountActions({ login = "Log in", signup }: { login?: string; signup?: string }) {
   const { isSignedIn } = useAuth();
 
-  if (isSignedIn) return <UserButton />;
+  if (isSignedIn) {
+    return (
+      <>
+        <StartLink compact />
+        <UserButton />
+      </>
+    );
+  }
 
   return (
     <>
-      <Link href="/login" className="login-link">{login}</Link>
+      <AuthLink mode="login" className="login-link">{login}</AuthLink>
       {signup ? (
-        <Link href={site.signupUrl} className="action action-header">
+        <AuthLink mode="signup" className="action action-header">
           {signup} <ArrowRight size={17} aria-hidden="true" />
-        </Link>
+        </AuthLink>
       ) : <StartLink compact />}
     </>
   );

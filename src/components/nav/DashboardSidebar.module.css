@@ -1,0 +1,324 @@
+/*
+ * The root uses `display: contents`, so the rail (desktop) or the top bar
+ * (stacked) is itself the child of the page's flex shell.
+ */
+.root {
+  --rail-open: clamp(232px, 18.5vw, 264px);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  display: contents;
+}
+
+.panel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 24px 15px 16px;
+  background: var(--app-sidebar);
+  color: var(--app-text);
+}
+.panel * { box-sizing: border-box; }
+.panel > * { flex-shrink: 0; }
+
+/* ---------- Desktop rail ---------- */
+.rail {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  align-self: flex-start;
+  flex-shrink: 0;
+  width: var(--rail-open);
+  height: 100vh;
+  height: 100dvh;
+}
+.rail .panel {
+  overflow-y: auto;
+  border-right: 1px solid var(--app-border);
+}
+
+/* ---------- Brand ---------- */
+.logo { display: flex; align-items: center; gap: 9px; padding: 2px 10px 28px; color: inherit; text-decoration: none; }
+.logo:focus-visible, .navItem:focus-visible, .topbarLogo:focus-visible { outline: 2px solid var(--app-primary-light); outline-offset: 2px; border-radius: 8px; }
+.logoMark { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 30px; height: 30px; }
+.logoName { font-size: 22px; font-weight: 710; letter-spacing: -.055em; white-space: nowrap; }
+
+/* ---------- Navigation ---------- */
+.nav { display: flex; flex-direction: column; gap: 22px; }
+.navGroup { display: flex; flex-direction: column; gap: 2px; }
+.kicker { padding: 2px 13px 6px; color: var(--app-faint); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 13px;
+  overflow: hidden;
+  border-radius: 11px;
+  color: var(--app-nav);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.navItem:hover { background: var(--app-hover); color: var(--app-text-soft); }
+.navItem[data-active] { background: var(--app-brand-soft); color: var(--app-brand); font-weight: 600; }
+.navIcon { position: relative; display: flex; flex-shrink: 0; justify-content: center; width: 16px; }
+.navLabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.badge { margin-left: auto; padding: 1px 7px; border-radius: 20px; background: var(--app-brand-soft); color: var(--app-brand); font-size: 10.5px; font-weight: 700; }
+
+.menuButton { position: relative; }
+.menuDot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--app-primary); box-shadow: 0 0 0 2px var(--app-bg); }
+
+/* ---------- Footer ---------- */
+.footer { display: flex; flex-direction: column; gap: 8px; margin-top: auto; padding-top: 18px; }
+
+/* Support and account controls */
+.supportCard, .userCard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 10px;
+  overflow: hidden;
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  background: var(--app-surface);
+  color: var(--app-text);
+  text-decoration: none;
+}
+.supportCard { border-color: transparent; color: var(--app-nav); transition: background 0.18s ease, border-color 0.18s ease; }
+.supportCard:hover { background: var(--app-hover); border-color: var(--app-border-strong); }
+.supportCard:focus-visible { outline: 2px solid var(--app-primary-light); outline-offset: 2px; }
+.supportIcon { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 22px; height: 22px; color: var(--app-brand); }
+.supportTitle { font-size: 13.5px; font-weight: 500; white-space: nowrap; }
+button.supportCard { cursor: pointer; font: inherit; text-align: left; }
+
+.userCard { padding: 10px 8px; border-radius: 13px; }
+.userEmail { min-width: 0; overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.footerRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+/* The theme switch fills the row (lining up with the cards above it) and its
+   three buttons share the width evenly. */
+.themeToggle { flex: 1 1 auto; min-width: 0; }
+
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  background: var(--app-surface);
+  color: var(--app-text-soft);
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.iconButton:hover { background: var(--app-hover); color: var(--app-text); }
+.iconButton:focus-visible { outline: 2px solid var(--app-primary-light); outline-offset: 2px; }
+
+/* ---------- Stacked: top bar + drawer ---------- */
+.topbar, .backdrop, .drawer { display: none; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 58px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--app-border);
+  background: var(--app-sidebar);
+  color: var(--app-text);
+}
+.topbarLogo { display: flex; align-items: center; gap: 9px; color: inherit; text-decoration: none; }
+.topbarName { font-size: 19px; font-weight: 700; letter-spacing: -.045em; }
+.topbarActions { display: flex; align-items: center; gap: 8px; }
+.topbarStart { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.supportIconButton { border-color: var(--app-green-border); background: var(--app-primary); color: var(--app-on-accent); }
+.supportIconButton:hover { background: var(--app-primary-2); color: var(--app-on-accent); }
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(0,0,0,0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 250ms ease;
+}
+.backdrop[data-open] { opacity: 1; pointer-events: auto; }
+
+/* The phone menu floats as a rounded panel with a gap on the top, left and
+   bottom, like every dashboard drawer. Closed, it slides fully off screen. */
+.drawer {
+  position: fixed;
+  inset: 10px auto 10px 10px;
+  z-index: 60;
+  width: var(--rail-open);
+  max-width: calc(88vw - 10px);
+  overflow: hidden;
+  border: 1px solid var(--app-border-strong);
+  border-radius: 16px;
+  transform: translateX(calc(-100% - 24px));
+  transition: transform 320ms var(--ease);
+}
+.drawer[data-open] { transform: none; box-shadow: 24px 0 60px -30px rgba(0,0,0,0.5); }
+.drawer .panel { overflow-y: auto; }
+.drawerClose { position: absolute; top: 20px; right: 14px; z-index: 1; }
+
+/* ---------- Stacked: bottom tab bar ---------- */
+/* One row of equal tabs pinned to the bottom of the screen. It sits under the
+   drawer (55/60) and every page's modals (60+), and above page content. */
+.tabbar {
+  display: none;
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 50;
+  box-sizing: border-box;
+  align-items: stretch;
+  padding: 4px 0 calc(4px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--app-border);
+  background: var(--app-sidebar);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+/* The tabs scroll sideways when they don't fit; on wider screens they grow to
+   fill the row. Scrollbar hidden: the arrow button and swiping do the work. */
+.tabScroller {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.tabScroller::-webkit-scrollbar { display: none; }
+.tabScrollButton {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  margin: 6px 6px 6px 0;
+  padding: 0;
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  background: var(--app-surface);
+  color: var(--app-text);
+  cursor: pointer;
+}
+/* A fade over the last tab says there is more to the right. */
+.tabScrollButton::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  right: 100%;
+  width: 24px;
+  background: linear-gradient(to right, transparent, color-mix(in srgb, var(--app-sidebar) 92%, transparent));
+  pointer-events: none;
+}
+.tabScrollButton[data-end]::before { display: none; }
+.tabScrollButton svg { transition: transform 0.2s ease; }
+.tabScrollButton[data-end] svg { transform: rotate(180deg); }
+.tabScrollButton:focus-visible { outline: 2px solid var(--app-primary-light); outline-offset: 2px; }
+button.tab { border: 0; background: transparent; cursor: pointer; font-family: inherit; }
+.tab {
+  display: flex;
+  flex: 1 0 64px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 64px;
+  scroll-snap-align: start;
+  min-height: 52px;
+  padding: 6px 2px;
+  border-radius: 12px;
+  color: var(--app-nav);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.tab:hover { background: var(--app-hover); color: var(--app-text-soft); }
+.tab:focus-visible { outline: 2px solid var(--app-primary-light); outline-offset: -2px; }
+.tab[data-active] { background: var(--app-brand-soft); color: var(--app-brand); font-weight: 750; }
+.tabIcon { position: relative; display: flex; }
+.tabDot { position: absolute; top: -2px; right: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--app-primary); box-shadow: 0 0 0 2px var(--app-sidebar); }
+.tabLabel { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tabLabelShort { display: none; }
+
+@media (max-width: 980px) {
+  .root[data-stack="980"] .rail { display: none; }
+  .root[data-stack="980"] .topbar { display: flex; }
+  .root[data-stack="980"] .backdrop, .root[data-stack="980"] .drawer { display: block; }
+  .root[data-stack="980"] .tabbar { display: flex; }
+  /* The root is `display: contents`, so its parent is the page's shell: leave
+     room at the shell's foot so the bar never covers the last of the page. */
+  *:has(> .root[data-stack="980"]) {
+    box-sizing: border-box;
+    padding-bottom: calc(62px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 900px) {
+  .root[data-stack="900"] .rail { display: none; }
+  .root[data-stack="900"] .topbar { display: flex; }
+  .root[data-stack="900"] .backdrop, .root[data-stack="900"] .drawer { display: block; }
+  .root[data-stack="900"] .tabbar { display: flex; }
+  *:has(> .root[data-stack="900"]) {
+    box-sizing: border-box;
+    padding-bottom: calc(62px + env(safe-area-inset-bottom));
+  }
+}
+/* Phones: up to eight tabs share the width, so the longer names shorten. */
+@media (max-width: 640px) {
+  .tab { font-size: 10px; }
+  .tabLabelFull { display: none; }
+  .tabLabelShort { display: inline; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navItem, .drawer, .backdrop, .tab { transition: none; }
+}
+
+/* Leave room for each page's own content padding. */
+@media (min-width: 901px) {
+  .root[data-stack="900"] ~ main {
+    box-sizing: border-box;
+    height: 100dvh;
+    overflow: auto;
+    background: var(--app-bg);
+  }
+}
+@media (min-width: 981px) {
+  .root[data-stack="980"] ~ main {
+    box-sizing: border-box;
+    height: 100dvh;
+    overflow: auto;
+    background: var(--app-bg);
+  }
+}
+@media (max-height: 810px) {
+  .panel { padding-block: 14px 12px; }
+  .logo { padding-bottom: 17px; }
+  .nav { gap: 12px; }
+  .navItem { padding-block: 7px; min-height: 36px; }
+  .footer { padding-top: 12px; }
+  .drawerClose { top: 13px; }
+}

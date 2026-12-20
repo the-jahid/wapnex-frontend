@@ -1,0 +1,186 @@
+/* Landing page only. Shared pieces (.wrap, .action, the robot artwork) stay in globals.css. */
+:root:has(.landing) { scroll-padding-top: 96px; }
+.landing { overflow-x: clip; }
+
+/* Animations the Aceternity components expect by name */
+.animate-scroll {
+  animation: ace-scroll var(--animation-duration, 40s) linear infinite;
+  animation-direction: var(--animation-direction, normal);
+}
+.animate-scroll:focus-within { animation-play-state: paused; }
+@keyframes ace-scroll { to { transform: translateX(calc(-50% - .5rem)); } }
+.animate-cell-ripple { animation: ace-ripple var(--duration, 200ms) ease-out var(--delay, 0ms); }
+@keyframes ace-ripple { 0%, 100% { opacity: .4; } 50% { opacity: 1; background-color: #6ee7b7; } }
+
+/* Header: the link list collapses into the menu below 1024px */
+.landing-header { display: contents; }
+.landing-header .account-actions { order: 0; gap: 20px; margin-left: 0; }
+
+/* Hero: runs up underneath the transparent header */
+.landing .hero { position: relative; margin-top: -72px; padding-top: 72px; }
+/* Clicks between the content reach the ripple grid behind it. */
+.landing .hero-inner { position: relative; z-index: 4; pointer-events: none; }
+.landing .hero-copy > * { pointer-events: auto; }
+.hero-accent { color: #009666; white-space: nowrap; }
+.landing h1 { text-wrap: balance; }
+.landing .hero-copy p { text-wrap: pretty; }
+.glow-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: inherit;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+}
+
+/* 3D step cards */
+.step-3d {
+  padding: 14px 14px 26px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: white;
+  box-shadow: 0 1px 2px #102b240a;
+  transition: box-shadow .25s;
+}
+.step-3d:hover { box-shadow: 0 24px 50px #0a603524; }
+.steps h3, .steps p { padding-inline: 10px; }
+.steps p { color: var(--muted); line-height: 1.65; margin-top: 10px; }
+
+/* Bento features */
+.bento { margin-top: 56px; max-width: none; }
+.bento-card { position: relative; border-color: #d5e8dc; border-radius: 24px; padding: 24px; }
+.bento-card h3 { font-size: 19px; }
+.bento-card p { font-size: 15px; line-height: 1.6; color: var(--muted); }
+.bento-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 16px;
+  border-radius: 14px;
+  background: #e1f8ec;
+  color: var(--green);
+}
+.bento-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-height: 132px;
+  padding: 18px;
+  border-radius: 16px;
+  background: radial-gradient(#19543817 1px, transparent 1px) 0 0 / 16px 16px, linear-gradient(135deg, #ecfbf3, #d3f5e2);
+  font-size: 14px;
+  font-weight: 600;
+}
+.bento-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.bento-pills span { display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px; border-radius: 30px; background: white; }
+.bento-skip { color: #6a7b75; text-decoration: line-through; }
+.bento-skip svg { color: #c2594b; }
+.bento-pills .bento-bubble { border-radius: 14px 14px 14px 3px; box-shadow: 0 3px 10px #16372a12; }
+.bento-pills .bento-bubble:nth-child(even) { border-radius: 14px 14px 3px; background: #d7ffbf; }
+.bento-tile { padding: 11px; border-radius: 16px; background: white; box-shadow: 0 9px 25px #16372a1c; }
+.bento-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 400px);
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 9px 25px #16372a14;
+}
+.bento-row small { display: block; color: var(--muted); font-weight: 500; }
+.bento-avatar { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; background: var(--mint); color: #007456; font-size: 12px; }
+.bento-status { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; padding: 5px 10px; border-radius: 20px; background: var(--mint); color: #00694b; font-size: 12px; white-space: nowrap; }
+.bento-status.paused { background: #fff1d1; color: #7a5200; }
+
+/* Demo, then every use case on a moving belt */
+.landing .demo-frame { position: relative; }
+.use-case-cards { margin-top: 64px; }
+.moving-card h3 { font-size: 18px; }
+.moving-card p { margin-top: 8px; font-size: 15px; line-height: 1.6; color: var(--muted); }
+
+/* Cards that carry a cursor-following border */
+.glow-panel { position: relative; border: 1px solid var(--line); border-radius: 28px; background: white; }
+.pricing { border-top: 1px solid var(--line); }
+.pricing .glow-panel {
+  display: grid;
+  grid-template-columns: .8fr 1.2fr;
+  align-items: center;
+  gap: 48px;
+  width: min(100%, 990px);
+  margin-inline: auto;
+  padding: 44px 48px;
+}
+.price { display: grid; justify-items: start; gap: 24px; }
+.price p { font-size: 18px; color: var(--muted); }
+.price strong { display: block; font: 800 clamp(72px, 8vw, 108px)/1 var(--heading); letter-spacing: -.05em; color: var(--green); }
+.pricing li { display: flex; align-items: flex-start; gap: 12px; padding-block: 11px; line-height: 1.5; font-weight: 550; }
+.pricing li + li { border-top: 1px solid var(--line); }
+.pricing li svg { flex-shrink: 0; margin-top: 3px; color: var(--green); }
+.compare .glow-panel { width: min(100%, 990px); margin-inline: auto; padding: 12px; }
+.compare .glow-panel table { width: 100%; }
+.compare .glow-panel tbody tr:last-child > * { border-bottom: 0; }
+.compare .glow-panel tbody tr:last-child > :last-child { border-radius: 0 0 16px 16px; }
+.faq .glow-panel { padding: 6px 28px; }
+.faq-items h3 { font: inherit; letter-spacing: inherit; }
+.faq .glow-panel details:last-child { border-bottom: 0; }
+.faq-heading { position: sticky; top: 120px; }
+
+/* Links to the blog, laid out like the FAQ above */
+.guides { display: grid; grid-template-columns: 1fr 1.65fr; gap: 8%; align-items: start; border-top: 1px solid var(--line); }
+.guides li { position: relative; padding-block: 22px; }
+.guides li + li { border-top: 1px solid var(--line); }
+.guides li:first-child { padding-top: 0; }
+.guides h3 a::after { position: absolute; inset: 0; content: ""; }
+.guides li:hover h3 { color: var(--green); }
+.guides li p { margin-top: 8px; font-size: 16px; line-height: 1.6; color: var(--muted); }
+.guides-all { display: inline-flex; align-items: center; gap: 8px; margin-top: 24px; font-weight: 600; color: #006f50; }
+.guides-all:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Closing call to action */
+.closing .beams { height: auto; min-height: 440px; padding-block: 84px; background: radial-gradient(ellipse at bottom, #0c5943, #0b332b); }
+.closing .closing-copy { position: relative; z-index: 20; display: flex; flex-direction: column; align-items: center; }
+.closing-copy > svg { margin-bottom: 24px; color: #86f8bd; }
+.landing .closing { padding: 0; }
+
+/* Oversized name under the footer */
+.wordmark { height: clamp(110px, 24vw, 340px); margin-top: -10px; overflow: hidden; }
+
+@media (max-width: 1160px) {
+  .landing-header .account-actions { gap: 14px; }
+}
+@media (max-width: 1023px) {
+  .landing-header .account-actions { margin-left: auto; margin-right: 6px; }
+}
+@media (max-width: 860px) {
+  .faq-heading { position: static; }
+  .guides { grid-template-columns: 1fr; gap: 36px; }
+  .pricing .glow-panel { grid-template-columns: 1fr; gap: 28px; padding: 32px; }
+}
+@media (max-width: 560px) {
+  .landing-header .account-actions { gap: 12px; margin-right: 2px; }
+  .glow-cta { min-height: 44px; padding: 0 16px; font-size: 14px; gap: 7px; }
+  .bento { margin-top: 36px; }
+  .bento-card { padding: 18px; }
+  .bento-art { padding: 14px; gap: 12px; font-size: 12px; }
+  .bento-row { gap: 9px; padding: 10px; }
+  .bento-status { padding: 4px 8px; font-size: 11px; }
+  .use-case-cards { margin-top: 40px; }
+  .pricing .glow-panel { padding: 24px 20px; border-radius: 22px; }
+  .compare .glow-panel { padding: 4px 8px; border-radius: 20px; }
+  .faq .glow-panel { padding: 2px 18px; border-radius: 22px; }
+  .closing .beams { min-height: 360px; padding-block: 60px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-cell-ripple { animation: none; }
+  /* No belt: one plain row to scroll by hand. */
+  .animate-scroll { animation: none; }
+  .scroller { overflow-x: auto; }
+  .scroller [aria-hidden] { display: none; }
+}

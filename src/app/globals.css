@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* The public site is light only, so `dark:` must not follow the visitor's system theme. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --color-green: var(--green);
@@ -104,8 +107,6 @@ h1 {
   color: #0d2a23;
 }
 h1 > span { color: #009666; }
-.underlined { position: relative; white-space: nowrap; }
-.underlined svg { position: absolute; left: 0; bottom: -.22em; width: 99%; height: .23em; color: #62dfa2; }
 .hero-copy p {
   max-width: 495px;
   font-size: clamp(17px, 1.41vw, 20px);
@@ -204,7 +205,7 @@ h1 > span { color: #009666; }
 h2 { font-size: clamp(34px, 3.6vw, 50px); line-height: 1.13; font-weight: 780; letter-spacing: -.045em; word-spacing: .04em; text-wrap: balance; }
 h3 { font-size: 20px; font-weight: 730; line-height: 1.35; letter-spacing: -.03em; }
 .intro { margin-top: 18px; font-size: 18px; line-height: 1.65; color: var(--muted); }
-.steps li > p, .feature-list p, .responsible p, .faq-items p { color: var(--muted); line-height: 1.65; margin-top: 10px; }
+.responsible p, .faq-items p { color: var(--muted); line-height: 1.65; margin-top: 10px; }
 .steps h3 { margin-top: 25px; }
 .steps h3 span { color: var(--green); margin-right: 4px; }
 .step-art {
@@ -235,10 +236,6 @@ h3 { font-size: 20px; font-weight: 730; line-height: 1.35; letter-spacing: -.03e
 .feature-section { background: #f2faf6; }
 .feature-heading { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 60px; }
 .feature-heading .intro { max-width: 505px; }
-.feature-list { margin-top: 56px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px; }
-.feature-list li { border-top: 1px solid #d2e6d9; padding-top: 28px; }
-.feature-list h3 { margin-top: 18px; font-size: 18px; }
-.feature-list p { font-size: 15px; }
 
 /* Conversation preview */
 .demo-layout { display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; gap: 7%; }
@@ -309,10 +306,7 @@ h3 { font-size: 20px; font-weight: 730; line-height: 1.35; letter-spacing: -.03e
 .faq-items details[open] svg { transform: rotate(45deg); }
 .faq-items p { margin-top: -5px; padding-bottom: 22px; }
 .closing { text-align: center; background: radial-gradient(ellipse at bottom, #0c5943, #0b332b); color: white; padding-block: 84px; }
-.closing .wrap > svg { margin: 0 auto 24px; color: #86f8bd; }
 .closing p { color: #d2ece2; margin: 15px 0 26px; font-size: 18px; }
-.closing .action { background: #91f6bc; color: var(--ink); }
-.closing .action:hover { background: white; }
 .footer-top { flex-wrap: wrap; justify-content: space-between; gap: 24px; padding-block: 52px; }
 .auth-page {
   display: flex;
@@ -331,8 +325,6 @@ h3 { font-size: 20px; font-weight: 730; line-height: 1.35; letter-spacing: -.03e
   .benefits li { gap: 11px; }
   .benefits p { font-size: 13px; }
   .benefit-icon { height: 44px; width: 44px; }
-  .feature-list { gap: 24px; }
-  .feature-list h3 { font-size: 17px; }
   .demo-layout { gap: 4%; }
   .hero-copy p { max-width: 95%; }
   .step-card { font-size: 13px; gap: 9px; padding: 14px; }
@@ -362,7 +354,6 @@ h3 { font-size: 20px; font-weight: 730; line-height: 1.35; letter-spacing: -.03e
   .benefits ul { row-gap: 28px; width: min(85%, 700px); }
   .benefits li + li { justify-content: start; border-left: 0; }
   .benefits li:nth-child(even) { padding-left: 14%; border-left: 1px solid var(--line); }
-  .feature-list { grid-template-columns: 1fr 1fr; gap: 32px; }
   .demo-frame { padding: 34px 5%; }
   .industry-list button { font-size: 13px; padding: 9px 12px; }
   .quick-replies button { padding: 8px; }
@@ -414,7 +405,6 @@ h3 { font-size: 20px; font-weight: 730; line-height: 1.35; letter-spacing: -.03e
   .compare tr > :first-child { width: 30%; padding-left: 0; }
   .compare tr > :last-child { width: 34%; }
   .intro, .closing p { font-size: 16px; }
-  .feature-list { margin-top: 36px; }
   .faq-items summary { font-size: 16px; gap: 16px; }
   .faq-items p { font-size: 15px; }
 }
@@ -446,12 +436,6 @@ h3 { font-size: 20px; font-weight: 730; line-height: 1.35; letter-spacing: -.03e
   .section { padding-block: 58px; }
   h2 { font-size: 32px; }
   .eyebrow { font-size: 12px; }
-  .steps li > p { font-size: 15px; }
-  .feature-list { grid-template-columns: 1fr; gap: 22px; }
-  .feature-list li { display: grid; grid-template-columns: 28px 1fr; gap: 6px 14px; padding-top: 20px; }
-  .feature-list li svg { width: 23px; height: 23px; }
-  .feature-list h3, .feature-list p { margin: 0; }
-  .feature-list p { grid-column: 2; }
   .industry-list { display: none; }
   .industry-select { display: flex; align-items: center; position: relative; margin-top: 18px; }
   .industry-select select { appearance: none; width: 100%; border: 1px solid #bcd5c7; border-radius: 14px; font-weight: 550; padding: 12px 46px; background: #f5fcf8; }

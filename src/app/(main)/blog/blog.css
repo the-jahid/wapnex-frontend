@@ -1,0 +1,165 @@
+/* Blog. Headings, .wrap, .eyebrow, .intro and the header come from globals.css and landing.css. */
+.blog { padding-block: clamp(32px, 3.6vw, 56px) clamp(72px, 8vw, 112px); }
+.blog h1 { font-size: clamp(36px, 4.7vw, 60px); margin: 16px 0 20px; }
+.blog-head { max-width: 900px; text-align: center; margin-inline: auto; }
+.post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 14px; color: var(--muted); }
+.post-meta b { padding: 4px 12px; border-radius: 20px; background: var(--mint); color: #00694b; font-weight: 650; }
+.blog-head .post-meta { justify-content: center; }
+.post-crumbs { font-size: 14px; color: var(--muted); }
+.post-crumbs a { color: #006f50; font-weight: 600; }
+.post-crumbs a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Cards: two large and three small on the index, three alike under an article */
+.post-cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px; margin-top: 52px; }
+.post-cards article {
+  position: relative;
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: white;
+  transition: box-shadow .2s, transform .2s;
+}
+.post-cards[data-index] article:nth-child(-n + 2) { grid-column: span 3; }
+.post-cards article:hover { transform: translateY(-3px); box-shadow: 0 22px 48px #0a603521; }
+.post-cards img { width: 100%; height: auto; }
+.post-cards article > div { padding: 22px 24px 28px; }
+.post-cards :is(h2, h3) { margin-top: 14px; font-size: 21px; line-height: 1.28; letter-spacing: -.035em; }
+.post-cards[data-index] article:nth-child(-n + 2) h2 { font-size: 27px; line-height: 1.2; }
+.post-cards :is(h2, h3) a::after { position: absolute; inset: 0; content: ""; }
+.post-cards article > div > p:last-child { margin-top: 10px; font-size: 15px; line-height: 1.6; color: var(--muted); }
+
+/* Article: the short answer sits over the bottom of the cover */
+.post-cover { display: block; width: min(92%, 1080px); height: auto; margin: 38px auto 0; border-radius: 32px; }
+.post-body { width: min(92%, 740px); margin-inline: auto; font-size: 18px; line-height: 1.72; color: #2c443c; overflow-wrap: break-word; }
+.post-answer {
+  position: relative;
+  margin: -44px auto 0;
+  padding: 30px 36px 34px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, #0c5143, #0b3a30);
+  color: #e6f8ef;
+  box-shadow: 0 24px 54px #0a3f3038;
+}
+.post-body .post-answer h2 { font: 700 13px/1.4 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: #86f8bd; }
+.post-answer p { margin-top: 12px; font-size: 19px; line-height: 1.66; }
+.post-jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.post-jump a { padding: 7px 14px; border-radius: 30px; background: #eef8f3; color: #00694b; font-size: 14px; font-weight: 600; line-height: 1.5; }
+.post-jump a:hover { background: var(--mint); text-decoration: underline; text-underline-offset: 3px; }
+.post-body > section:not(.post-answer) { margin-top: 60px; }
+.post-body section > * + * { margin-top: 20px; }
+.post-body :is(h2, h3) { color: var(--ink); }
+.post-body h2 { font-size: clamp(26px, 2.7vw, 34px); line-height: 1.2; }
+.post-body strong { color: var(--ink); font-weight: 650; }
+.post-body :is(p, li, td, summary) a { color: #006f50; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.post-body :is(p, li, td) a:hover { text-decoration-thickness: 2px; }
+.post-body section > :is(ul, ol:not(.post-steps)) { display: grid; gap: 12px; padding-left: 26px; }
+.post-body section > ul { list-style: disc; }
+.post-body section > ol:not(.post-steps) { list-style: decimal; }
+.post-body li::marker { color: var(--green); font-weight: 700; }
+
+.post-path b { padding: 2px 8px; border: 1px solid #cfe6da; border-radius: 8px; background: #f4fbf7; color: #0d4f3e; font-size: .92em; font-weight: 650; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.post-steps { counter-reset: step; display: grid; gap: 16px; }
+.post-steps li { position: relative; padding-left: 54px; min-height: 36px; padding-top: 2px; }
+.post-steps li::before {
+  counter-increment: step;
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--mint);
+  color: #00694b;
+  font: 750 17px/1 var(--heading);
+}
+.post-note { display: flex; gap: 14px; padding: 20px 22px; border-radius: 20px; background: #fff6e0; color: #5a4410; }
+.post-note svg { flex-shrink: 0; margin-top: 5px; color: #a87400; }
+.post-body .post-note strong { color: #3f2f06; }
+
+/* Tables scroll sideways on phones rather than squeeze */
+.post-table { overflow-x: auto; border: 1px solid var(--line); border-radius: 20px; background: white; }
+.post-table table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.5; text-align: left; }
+.post-table[data-wide] table { min-width: 680px; }
+.post-table caption { padding: 16px 18px; text-align: left; font-weight: 650; color: var(--ink); }
+.post-table caption span { position: sticky; left: 18px; display: inline-block; max-width: min(100%, calc(100vw - 80px)); }
+.post-table :is(th, td) { padding: 13px 18px; border-top: 1px solid var(--line); vertical-align: top; }
+.post-table thead { background: #f0faf5; }
+.post-table th { font-weight: 620; color: var(--ink); }
+.post-table [data-ours] tr > :last-child { background: #e9faf1; color: #064732; font-weight: 600; }
+.post-more > summary { width: fit-content; font-weight: 650; color: #006f50; }
+.post-more > .post-table { margin-top: 16px; max-height: 480px; overflow-y: auto; }
+
+.post-chat { padding: 22px; border-radius: 24px; background: radial-gradient(#826e4b14 1px, transparent 1px) 0 0 / 16px 16px, #f4f0e8; font-size: 16px; line-height: 1.5; }
+.post-chat figcaption { text-align: center; font-size: 13px; color: var(--muted); }
+.post-chat ol { display: grid; gap: 10px; margin-top: 16px; }
+.post-chat li { justify-self: start; max-width: 84%; padding: 11px 15px; border-radius: 4px 16px 16px; background: white; box-shadow: 0 1px 2px #143c301c; white-space: pre-line; }
+.post-chat li[data-ai] { justify-self: end; border-radius: 16px 4px 16px 16px; background: #d9ffc7; }
+.post-chat b { display: block; font-size: 13px; color: #00694b; }
+
+.post-copy { border: 1px solid #cfe6da; border-radius: 22px; background: #f6fcf9; overflow: hidden; }
+.post-copy > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px 12px 22px; border-bottom: 1px solid #dcefe5; }
+.post-copy h3 { font-size: 16px; }
+.post-copy button { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; min-height: 40px; padding: 0 16px; border-radius: 30px; background: #103a30; color: white; font-size: 14px; font-weight: 600; }
+.post-copy button:hover { background: #006849; }
+.post-copy > p { padding: 18px 22px 22px; white-space: pre-line; font-size: 16px; line-height: 1.7; }
+
+.post-calc { display: grid; grid-template-columns: 1fr 1.1fr; border: 1px solid #cfe6da; border-radius: 26px; overflow: hidden; background: white; }
+.post-calc-form { display: grid; align-content: start; padding: 26px; font-size: 15px; }
+.post-calc-form label { font-weight: 650; color: var(--ink); }
+.post-calc-form label + :is(select, input) { margin: 8px 0 20px; }
+.post-calc-form :is(select, input) { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid #c4d9ce; border-radius: 14px; background: white; font-size: 16px; }
+.post-calc output { display: grid; align-content: center; gap: 4px; padding: 26px; background: #e9faf1; font-size: 15px; line-height: 1.5; color: #23483c; }
+.post-calc strong { font: 800 clamp(40px, 5vw, 54px)/1.1 var(--heading); letter-spacing: -.05em; color: var(--green); }
+.post-calc-ours { width: fit-content; margin-top: 12px; padding: 6px 14px; border-radius: 20px; background: #0c5143; color: white; font-weight: 650; }
+
+.post-faq > div { padding-block: 22px; border-top: 1px solid var(--line); }
+.post-faq > div + div { margin-top: 0 !important; }
+.post-faq p { margin-top: 8px; }
+.post-body .post-sources { padding: 26px 28px; border-radius: 22px; background: #f6f9f7; font-size: 15px; line-height: 1.6; }
+.post-body .post-sources h2 { font-size: 20px; }
+.post-sources > * + * { margin-top: 10px !important; }
+
+.post-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  margin-top: 84px;
+  padding: 48px 56px;
+  border-radius: 32px;
+  background: linear-gradient(112deg, #e6f9ef, #c4f2da);
+}
+.post-cta h2 { font-size: clamp(27px, 3vw, 38px); }
+.post-cta p { margin-top: 12px; font-size: 17px; line-height: 1.6; color: #33554a; }
+.post-cta > :last-child { flex-shrink: 0; }
+.post-next { margin-top: 84px; }
+.post-next h2 { font-size: clamp(27px, 3vw, 38px); }
+.post-next .post-cards { margin-top: 28px; }
+
+@media (max-width: 1023px) {
+  .post-cards article, .post-cards[data-index] article { grid-column: span 3; }
+  .post-cards article:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (max-width: 767px) {
+  .post-cards { gap: 18px; margin-top: 36px; }
+  .post-cards article, .post-cards[data-index] article, .post-cards[data-index] article:nth-child(-n + 2) { grid-column: 1 / -1; }
+  .post-cards[data-index] article:nth-child(-n + 2) h2 { font-size: 23px; }
+  .post-cover { width: calc(100% - 24px); margin-top: 28px; border-radius: 22px; }
+  .post-body { width: calc(100% - 40px); font-size: 17px; }
+  .post-answer { margin: 14px -8px 0; padding: 24px 22px 26px; border-radius: 22px; }
+  .post-answer p { font-size: 17px; }
+  .post-body > section:not(.post-answer) { margin-top: 48px; }
+  .post-steps li { padding-left: 48px; }
+  .post-table table { font-size: 15px; }
+  .post-table :is(th, td) { padding: 11px 13px; }
+  .post-chat { padding: 18px 14px; }
+  .post-calc { grid-template-columns: 1fr; }
+  .post-cta { flex-direction: column; align-items: flex-start; gap: 24px; margin-top: 60px; padding: 32px 24px; border-radius: 26px; }
+  .post-next { margin-top: 60px; }
+}

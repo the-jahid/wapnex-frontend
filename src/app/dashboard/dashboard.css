@@ -1,0 +1,592 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ==========================================================================
+   Theme tokens
+
+   Light is the default (bare `:root`). Dark is applied three ways so every
+   state resolves correctly:
+     1. `:root[data-theme="dark"]`      — explicit user choice
+     2. `prefers-color-scheme: dark`    — system default, guarded so an
+        explicit "light" choice still wins
+   Dashboard surfaces use pure black in both dark theme paths.
+   Green identifies selected navigation, active controls and live statuses.
+
+   Every colour used by the app is defined here in both themes; components
+   must reference `--app-*` tokens rather than raw literals.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --app-bg: #f7f9fa;
+  --app-brand: #087556;
+  --app-brand-soft: #def6ed;
+  --app-brand-border: #ace5d1;
+  --app-sidebar: #ffffff;
+  --app-surface: #ffffff;
+  --app-surface-2: #f4f7f8;
+  --app-panel: #f4f7f8;
+  --app-panel-hover: #eaf0f2;
+  --app-elevated: #ffffff;
+  --app-inset: #f4f7f8;
+  --app-topbar: rgba(255, 255, 255, 0.85);
+
+  /* Borders */
+  --app-border: #e1e7e9;
+  --app-border-strong: #d2dadd;
+  --app-border-soft: #f5f5f5;
+  --app-line: #e5e5e5;
+  --app-line-soft: #f0f0f0;
+  --app-line-strong: #d4d4d4;
+
+  /* Text */
+  --app-text: #172027;
+  --app-text-strong: #0e171c;
+  --app-text-soft: #40505a;
+  --app-muted: #55646e;
+  --app-subtle: #60707b;
+  --app-faint: #64737c;
+  --app-nav: #475661;
+  --app-nav-hover: #0a0a0a;
+
+  /* Interaction */
+  --app-hover: rgba(0, 0, 0, 0.04);
+  --app-hover-2: rgba(0, 0, 0, 0.06);
+  --app-hover-3: rgba(0, 0, 0, 0.08);
+  --app-overlay: rgba(0, 0, 0, 0.5);
+  --app-shadow-color: rgba(0, 0, 0, 0.12);
+  --app-shadow-color-strong: rgba(0, 0, 0, 0.2);
+  --app-scrollbar: rgba(0, 0, 0, 0.18);
+  --app-shadow-soft: rgba(0, 0, 0, 0.06);
+  --app-input-focus: #ffffff;
+  --app-invert-bg: #171717;
+  --app-invert-bg-hover: #0a0a0a;
+  --app-invert-text: #fafafa;
+
+  /* Brand */
+  --app-primary: #111a1f;
+  --app-primary-2: #233039;
+  --app-primary-light: #404040;
+  --app-primary-soft: rgba(0, 0, 0, 0.06);
+  --app-primary-soft-2: rgba(0, 0, 0, 0.1);
+  --app-primary-ring: rgba(0, 0, 0, 0.12);
+  --app-primary-ring-strong: rgba(0, 0, 0, 0.35);
+  --app-primary-glow: rgba(0, 0, 0, 0.2);
+  --app-primary-text: #262626;
+  --app-primary-border: #d4d4d4;
+  --app-on-accent: #fafafa;
+
+  /* Solid danger fills and light marks on solid fills: the same in both themes */
+  --app-danger: #e7000b;
+  --app-danger-hover: #c10007;
+  --app-on-solid: #ffffff;
+
+  /* Status — green */
+  --app-green: #00702e;
+  --app-green-text: #016630;
+  --app-green-soft: rgba(0, 201, 80, 0.12);
+  --app-green-soft-2: rgba(0, 201, 80, 0.2);
+  --app-green-border: rgba(0, 201, 80, 0.35);
+
+  /* Status — amber */
+  --app-amber: #8a5200;
+  --app-amber-text: #733e0a;
+  --app-amber-soft: rgba(240, 177, 0, 0.14);
+  --app-amber-border: rgba(240, 177, 0, 0.45);
+
+  /* Status — rose */
+  --app-rose: #c10007;
+  --app-rose-text: #9f0712;
+  --app-rose-soft: rgba(251, 44, 54, 0.1);
+  --app-rose-soft-2: rgba(251, 44, 54, 0.16);
+  --app-rose-border: rgba(251, 44, 54, 0.3);
+  --app-rose-border-strong: rgba(251, 44, 54, 0.5);
+
+  /* Status — sky / blue */
+  --app-sky: #1447e6;
+  --app-sky-text: #193cb8;
+  --app-sky-soft: rgba(43, 127, 255, 0.1);
+  --app-sky-border: rgba(43, 127, 255, 0.3);
+  --app-blue: #1447e6;
+  --app-blue-soft: rgba(43, 127, 255, 0.1);
+
+  /* Status — misc accents */
+  --app-orange: #ca3500;
+  --app-orange-soft: rgba(255, 105, 0, 0.12);
+  --app-pink: #c6005c;
+  --app-pink-soft: rgba(246, 51, 154, 0.12);
+  --app-slate: #525252;
+  --app-slate-soft: rgba(115, 115, 115, 0.12);
+  --app-teal: #00786f;
+  --app-purple: #432dd7;
+
+  /* Toasts (dark-on-light surfaces) */
+  --app-toast-success-bg: rgba(240, 253, 244, 0.98);
+  --app-toast-success-text: #016630;
+  --app-toast-error-bg: rgba(254, 242, 242, 0.98);
+  --app-toast-error-text: #9f0712;
+
+  /* Aliases */
+  --background: var(--app-bg);
+  --foreground: var(--app-text);
+  --ink: #0a0a0a;
+  --brand: #171717;
+  --brand-bright: #404040;
+  --brand-light: #262626;
+  --live: #00c950;
+
+  --card: var(--app-surface);
+  --card-foreground: var(--app-text);
+  --popover: var(--app-elevated);
+  --popover-foreground: var(--app-text);
+  --primary: var(--app-primary);
+  --primary-foreground: var(--app-on-accent);
+  --secondary: var(--app-surface-2);
+  --secondary-foreground: var(--app-text);
+  --muted: var(--app-panel);
+  --muted-foreground: var(--app-muted);
+  --accent: var(--app-primary-soft);
+  --accent-foreground: var(--app-primary-text);
+  --destructive: var(--app-rose);
+  --border: var(--app-border);
+  --input: var(--app-border-strong);
+  --ring: var(--app-primary-ring-strong);
+  --chart-1: #615fff;
+  --chart-2: #00c950;
+  --chart-3: #f0b100;
+  --chart-4: #ff6900;
+  --chart-5: #737373;
+  --radius: 0.625rem;
+  --sidebar: var(--app-sidebar);
+  --sidebar-foreground: var(--app-text);
+  --sidebar-primary: var(--app-primary);
+  --sidebar-primary-foreground: var(--app-on-accent);
+  --sidebar-accent: var(--app-primary-soft);
+  --sidebar-accent-foreground: var(--app-primary-text);
+  --sidebar-border: var(--app-border);
+  --sidebar-ring: var(--app-primary-ring-strong);
+}
+
+/* Dark — system preference, unless the user explicitly chose light */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --app-bg: #000000;
+    --app-brand: #5de5b3;
+    --app-brand-soft: #05251c;
+    --app-brand-border: #174d39;
+    --app-sidebar: var(--app-bg);
+    --app-surface: var(--app-bg);
+    --app-surface-2: var(--app-bg);
+    --app-panel: var(--app-bg);
+    --app-panel-hover: #171717;
+    --app-elevated: var(--app-bg);
+    --app-inset: var(--app-bg);
+    --app-topbar: var(--app-bg);
+
+    --app-border: #282828;
+    --app-border-strong: #393939;
+    --app-border-soft: #1f1f1f;
+    --app-line: #2e2e2e;
+    --app-line-soft: #262626;
+    --app-line-strong: #404040;
+
+    --app-text: #e5e5e5;
+    --app-text-strong: #fafafa;
+    --app-text-soft: #d4d4d4;
+    --app-muted: #a1a1a1;
+    --app-subtle: #929292;
+    --app-faint: #888888;
+    --app-nav: #b8bec2;
+    --app-nav-hover: #fafafa;
+
+    --app-hover: rgba(255, 255, 255, 0.04);
+    --app-hover-2: rgba(255, 255, 255, 0.07);
+    --app-hover-3: rgba(255, 255, 255, 0.1);
+    --app-overlay: rgba(0, 0, 0, 0.65);
+    --app-shadow-color: rgba(0, 0, 0, 0.45);
+    --app-shadow-color-strong: rgba(0, 0, 0, 0.6);
+    --app-scrollbar: rgba(255, 255, 255, 0.14);
+    --app-shadow-soft: rgba(0, 0, 0, 0.1);
+    --app-input-focus: var(--app-bg);
+    --app-invert-bg: #e5e5e5;
+    --app-invert-bg-hover: #fafafa;
+    --app-invert-text: #000000;
+
+    --app-primary: #e5e5e5;
+    --app-primary-2: #fafafa;
+    --app-primary-light: #d4d4d4;
+    --app-primary-soft: rgba(255, 255, 255, 0.08);
+    --app-primary-soft-2: rgba(255, 255, 255, 0.12);
+    --app-primary-ring: rgba(255, 255, 255, 0.14);
+    --app-primary-ring-strong: rgba(255, 255, 255, 0.4);
+    --app-primary-glow: rgba(255, 255, 255, 0.1);
+    --app-primary-text: #e5e5e5;
+    --app-primary-border: #404040;
+    --app-on-accent: #000000;
+
+    --app-green: #05df72;
+    --app-green-text: #7bf1a8;
+    --app-green-soft: rgba(0, 201, 80, 0.14);
+    --app-green-soft-2: rgba(0, 201, 80, 0.24);
+    --app-green-border: rgba(0, 201, 80, 0.35);
+
+    --app-amber: #fdc700;
+    --app-amber-text: #ffdf20;
+    --app-amber-soft: rgba(240, 177, 0, 0.13);
+    --app-amber-border: rgba(240, 177, 0, 0.35);
+
+    --app-rose: #ff6467;
+    --app-rose-text: #ffa2a2;
+    --app-rose-soft: rgba(251, 44, 54, 0.13);
+    --app-rose-soft-2: rgba(251, 44, 54, 0.22);
+    --app-rose-border: rgba(251, 44, 54, 0.38);
+    --app-rose-border-strong: rgba(251, 44, 54, 0.65);
+
+    --app-sky: #51a2ff;
+    --app-sky-text: #8ec5ff;
+    --app-sky-soft: rgba(43, 127, 255, 0.14);
+    --app-sky-border: rgba(43, 127, 255, 0.35);
+    --app-blue: #51a2ff;
+    --app-blue-soft: rgba(43, 127, 255, 0.14);
+
+    --app-orange: #ff8904;
+    --app-orange-soft: rgba(255, 105, 0, 0.14);
+    --app-pink: #fb64b6;
+    --app-pink-soft: rgba(246, 51, 154, 0.14);
+    --app-slate: #d4d4d4;
+    --app-slate-soft: rgba(255, 255, 255, 0.08);
+    --app-teal: #00d5be;
+    --app-purple: #a3b3ff;
+
+    --app-toast-success-bg: rgba(10, 36, 21, 0.97);
+    --app-toast-success-text: #b9f8cf;
+    --app-toast-error-bg: rgba(52, 15, 17, 0.97);
+    --app-toast-error-text: #ffc9c9;
+
+    --ink: #0a0a0a;
+    --brand: #e5e5e5;
+    --brand-bright: #a1a1a1;
+    --brand-light: #fafafa;
+    --live: #05df72;
+
+  }
+}
+
+/* Dark — explicit user choice (wins over system preference in both directions) */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --app-bg: #000000;
+  --app-brand: #5de5b3;
+  --app-brand-soft: #05251c;
+  --app-brand-border: #174d39;
+  --app-sidebar: var(--app-bg);
+  --app-surface: var(--app-bg);
+  --app-surface-2: var(--app-bg);
+  --app-panel: var(--app-bg);
+  --app-panel-hover: #171717;
+  --app-elevated: var(--app-bg);
+  --app-inset: var(--app-bg);
+  --app-topbar: var(--app-bg);
+
+  --app-border: #282828;
+  --app-border-strong: #393939;
+  --app-border-soft: #1f1f1f;
+  --app-line: #2e2e2e;
+  --app-line-soft: #262626;
+  --app-line-strong: #404040;
+
+  --app-text: #e5e5e5;
+  --app-text-strong: #fafafa;
+  --app-text-soft: #d4d4d4;
+  --app-muted: #a1a1a1;
+  --app-subtle: #929292;
+  --app-faint: #888888;
+  --app-nav: #b8bec2;
+  --app-nav-hover: #fafafa;
+
+  --app-hover: rgba(255, 255, 255, 0.04);
+  --app-hover-2: rgba(255, 255, 255, 0.07);
+  --app-hover-3: rgba(255, 255, 255, 0.1);
+  --app-overlay: rgba(0, 0, 0, 0.65);
+  --app-shadow-color: rgba(0, 0, 0, 0.45);
+  --app-shadow-color-strong: rgba(0, 0, 0, 0.6);
+  --app-scrollbar: rgba(255, 255, 255, 0.14);
+  --app-shadow-soft: rgba(0, 0, 0, 0.1);
+  --app-input-focus: var(--app-bg);
+  --app-invert-bg: #e5e5e5;
+  --app-invert-bg-hover: #fafafa;
+  --app-invert-text: #000000;
+
+  --app-primary: #e5e5e5;
+  --app-primary-2: #fafafa;
+  --app-primary-light: #d4d4d4;
+  --app-primary-soft: rgba(255, 255, 255, 0.08);
+  --app-primary-soft-2: rgba(255, 255, 255, 0.12);
+  --app-primary-ring: rgba(255, 255, 255, 0.14);
+  --app-primary-ring-strong: rgba(255, 255, 255, 0.4);
+  --app-primary-glow: rgba(255, 255, 255, 0.1);
+  --app-primary-text: #e5e5e5;
+  --app-primary-border: #404040;
+  --app-on-accent: #000000;
+
+  --app-green: #05df72;
+  --app-green-text: #7bf1a8;
+  --app-green-soft: rgba(0, 201, 80, 0.14);
+  --app-green-soft-2: rgba(0, 201, 80, 0.24);
+  --app-green-border: rgba(0, 201, 80, 0.35);
+
+  --app-amber: #fdc700;
+  --app-amber-text: #ffdf20;
+  --app-amber-soft: rgba(240, 177, 0, 0.13);
+  --app-amber-border: rgba(240, 177, 0, 0.35);
+
+  --app-rose: #ff6467;
+  --app-rose-text: #ffa2a2;
+  --app-rose-soft: rgba(251, 44, 54, 0.13);
+  --app-rose-soft-2: rgba(251, 44, 54, 0.22);
+  --app-rose-border: rgba(251, 44, 54, 0.38);
+  --app-rose-border-strong: rgba(251, 44, 54, 0.65);
+
+  --app-sky: #51a2ff;
+  --app-sky-text: #8ec5ff;
+  --app-sky-soft: rgba(43, 127, 255, 0.14);
+  --app-sky-border: rgba(43, 127, 255, 0.35);
+  --app-blue: #51a2ff;
+  --app-blue-soft: rgba(43, 127, 255, 0.14);
+
+  --app-orange: #ff8904;
+  --app-orange-soft: rgba(255, 105, 0, 0.14);
+  --app-pink: #fb64b6;
+  --app-pink-soft: rgba(246, 51, 154, 0.14);
+  --app-slate: #d4d4d4;
+  --app-slate-soft: rgba(255, 255, 255, 0.08);
+  --app-teal: #00d5be;
+  --app-purple: #a3b3ff;
+
+  --app-toast-success-bg: rgba(10, 36, 21, 0.97);
+  --app-toast-success-text: #b9f8cf;
+  --app-toast-error-bg: rgba(52, 15, 17, 0.97);
+  --app-toast-error-text: #ffc9c9;
+
+  --ink: #0a0a0a;
+  --brand: #e5e5e5;
+  --brand-bright: #a1a1a1;
+  --brand-light: #fafafa;
+  --live: #05df72;
+
+}
+
+/* A consistent type scale and interaction palette for dashboard pages. */
+.app-accent-green.app-accent-green {
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  --app-primary-light: var(--app-brand);
+  --app-primary-soft: var(--app-brand-soft);
+  --app-primary-soft-2: var(--app-brand-soft);
+  --app-primary-ring: var(--app-brand-border);
+  --app-primary-ring-strong: var(--app-brand);
+  --app-primary-border: var(--app-brand-border);
+  --app-primary-text: var(--app-brand);
+}
+
+.app-accent-green main h1:not(.notranslate) {
+  font-size: clamp(22px, 2.15vw, 30px);
+  line-height: 1.2;
+  letter-spacing: -.04em;
+  font-weight: 630;
+  color: var(--app-text-strong);
+}
+
+.app-accent-green :is(.kb-pane-item, .phone-pane-item, .tools-pane-item, .grp-pane-item, .conv-pane-item) {
+  min-height: 72px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  border-color: var(--app-border);
+  box-shadow: 0 2px 4px var(--app-shadow-soft);
+}
+.app-accent-green :is(.kb-pane-item, .phone-pane-item, .tools-pane-item, .grp-pane-item, .conv-pane-item):is(:hover,.is-active) {
+  border-color: var(--app-brand-border);
+  background: var(--app-surface);
+}
+.app-accent-green :is(.kb-cell-icon, .phone-cell-icon, .tools-cell-icon, .grp-cell-icon, .conv-cell-icon) {
+  align-self: center;
+  margin: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--app-brand-soft);
+  color: var(--app-brand);
+}
+.app-accent-green .conv-pane-item.is-human-needed { border-color: var(--app-rose-border); }
+.app-accent-green .conv-cell-icon { background: transparent; }
+.app-accent-green :is(.kb-pane-item-name,.phone-pane-item-name,.tools-pane-item-name,.grp-pane-item-name,.conv-pane-item-name) {
+  font-size: 15px;
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  .app-accent-green :is(.kb-pane-item, .phone-pane-item, .tools-pane-item, .grp-pane-item, .conv-pane-item) {
+    min-height: 62px;
+    padding: 10px;
+    gap: 9px;
+  }
+  .app-accent-green :is(.kb-cell-icon, .phone-cell-icon, .tools-cell-icon, .grp-cell-icon, .conv-cell-icon) {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--brand) 32%, transparent);
+  color: var(--app-text-strong);
+}
+
+/* ---------- Theme toggle ----------
+   Selected state comes from `[data-theme-choice]` on <html>, which the inline
+   script sets before first paint. Nothing here depends on React state, so the
+   control is already correct in the very first painted frame. */
+.theme-toggle {
+  background: var(--app-panel);
+  border: 1px solid var(--app-border);
+  border-radius: 11px;
+  display: grid;
+  gap: 2px;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 3px;
+}
+
+.theme-toggle-option {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: var(--app-faint);
+  cursor: pointer;
+  display: flex;
+  height: 28px;
+  justify-content: center;
+  /* Without a width each button shrank to its 15px icon, squeezing the
+     three icons together. */
+  min-width: 32px;
+  padding: 0;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+.theme-toggle-option:hover {
+  background: var(--app-hover);
+  color: var(--app-text);
+}
+
+.theme-toggle-option:focus-visible {
+  outline: 2px solid var(--app-primary-light);
+  outline-offset: 1px;
+}
+
+:root[data-theme-choice="light"] .theme-toggle-option[data-theme-value="light"],
+:root[data-theme-choice="dark"] .theme-toggle-option[data-theme-value="dark"],
+:root[data-theme-choice="system"] .theme-toggle-option[data-theme-value="system"],
+:root:not([data-theme-choice]) .theme-toggle-option[data-theme-value="system"] {
+  background: var(--app-brand-soft);
+  box-shadow: inset 0 0 0 1px var(--app-brand-border);
+  color: var(--app-brand);
+}
+
+/* Every dashboard drawer (a knowledge base, tool, order, number, group or
+   conversation opened from a list) floats as a rounded panel with a gap at
+   the top, right and bottom, instead of touching the screen edges
+   (user ask 2026-11-29). Page styles set the drawers' size and animation;
+   this only moves them off the edges. */
+.kb-split.has-selection .kb-pane-detail,
+.tools-split.has-selection .tools-pane-detail,
+.phone-split.has-selection .phone-pane-detail,
+.grp-split.has-selection .grp-pane-detail,
+.conv-split.has-selection .conv-pane-detail,
+.cv-drawer {
+  border: 1px solid var(--app-border-strong) !important;
+  border-radius: 20px !important;
+  bottom: 16px !important;
+  height: auto !important;
+  max-height: calc(100dvh - 32px) !important;
+  right: 16px !important;
+  top: 16px !important;
+}
+.conv-split.has-selection .conv-pane-detail,
+.cv-drawer { overflow: hidden !important; }
+@media (max-width: 900px) {
+  .kb-split.has-selection .kb-pane-detail,
+  .tools-split.has-selection .tools-pane-detail,
+  .phone-split.has-selection .phone-pane-detail,
+  .grp-split.has-selection .grp-pane-detail,
+  .conv-split.has-selection .conv-pane-detail,
+  .cv-drawer {
+    border-radius: 16px !important;
+    bottom: 10px !important;
+    max-height: calc(100dvh - 20px) !important;
+    max-width: calc(100vw - 20px) !important;
+    right: 10px !important;
+    top: 10px !important;
+  }
+}
+
+/* List page headers on phones (Knowledge Base, Tools, Orders, Phone Numbers):
+   the title on the left and the New button on the right, on one line; the
+   button keeps only "New" (user ask 2026-11-29). */
+.head-label-short { display: none; }
+@media (max-width: 640px) {
+  .kb-page-head, .tools-page-head, .phone-page-head { align-items: flex-start !important; flex-wrap: nowrap !important; gap: 12px !important; }
+  .kb-page-heading, .tools-page-heading, .phone-page-heading { flex: 1 1 auto; min-width: 0; }
+  .kb-page-new, .tools-page-new, .phone-page-new, .orders-export-btn { flex: 0 0 auto; }
+  .head-label-full { display: none; }
+  .head-label-short { display: inline; }
+}
+
+/* Phones: every drawer uses the whole screen width (user ask 2026-11-29),
+   keeping the same 10px floating margin all round. */
+@media (max-width: 640px) {
+  .kb-split.has-selection .kb-pane-detail,
+  .tools-split.has-selection .tools-pane-detail,
+  .phone-split.has-selection .phone-pane-detail,
+  .grp-split.has-selection .grp-pane-detail,
+  .conv-split.has-selection .conv-pane-detail,
+  .cv-drawer {
+    left: 10px !important;
+    max-width: none !important;
+    width: auto !important;
+  }
+}

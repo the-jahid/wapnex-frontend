@@ -4,6 +4,7 @@ import { CheckCheck, ChevronDown, RotateCcw, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useCases } from "@/lib/site";
 import { Icon } from "./icon";
+import { GlowingEffect } from "./ui/glowing-effect";
 
 type Sample = {
   label: string;
@@ -95,7 +96,7 @@ export function ChatDemo() {
     <div className="demo-layout">
       <div>
         <p className="eyebrow">Interactive demo</p>
-        <h2 id="use-cases-title">What would your customers ask?</h2>
+        <h2 id="use-cases-title">WhatsApp chatbot examples for your business</h2>
         <p className="intro">Choose a business, then try a question to preview the conversation.</p>
         <label className="industry-select">
           <span className="sr-only">Choose a business</span>
@@ -121,6 +122,7 @@ export function ChatDemo() {
         </div>
       </div>
       <div className="demo-frame">
+        <GlowingEffect spread={40} proximity={64} inactiveZone={0.01} borderWidth={3} disabled={false} />
         <div className="demo-chat">
           <div className="chat-head">
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/15">

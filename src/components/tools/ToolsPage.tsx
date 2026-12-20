@@ -1,0 +1,1891 @@
+"use client";
+
+import { DetailSkeleton, PaneListSkeleton } from "@/components/ui/Skeleton";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useAuth } from "@clerk/nextjs";
+import { DashboardSidebar } from "@/components/nav/DashboardSidebar";
+import { toolsCss } from "@/components/tools/toolsCss";
+import ConversationPager, { LIST_PAGE_SIZE, pageOf } from "@/components/conversations/ConversationPager";
+import { useCachedState } from "@/lib/pageCache";
+import {
+  createTool as apiCreateTool,
+  deleteTool as apiDeleteTool,
+  listTools as apiListTools,
+  testTool as apiTestTool,
+  updateTool as apiUpdateTool,
+  emptyApiRequestConfig,
+  isValidToolName,
+  suggestToolName,
+  toolBounds,
+  ToolError,
+  type ApiTool,
+  type CreateToolPayload,
+  type ToolBodyType,
+  type ToolTestResult,
+  type UpdateToolPayload,
+} from "@/lib/tools";
+
+// Tools are stored server-side (GET/POST/PATCH/DELETE /v1/dashboard/tools). The
+// list is loaded on mount and the row being edited is held in local state until
+// it is saved, so a form is not sending a PATCH per keystroke — the detail pane
+// tracks its own dirty state and saves on demand.
+//
+// A tool defines an action; it is offered in a chat only once an
+// agent attaches it, which is done from the agent's Tools section rather than here.
+
+type IconName =
+  | "grid"
+  | "list"
+  | "agents"
+  | "phone"
+  | "demo"
+  | "chat"
+  | "calendar"
+  | "chart"
+  | "settings"
+  | "spark"
+  | "target"
+  | "key"
+  | "book"
+  | "wrench"
+  | "globe"
+  | "message"
+  | "hash"
+  | "plus"
+  | "search"
+  | "trash"
+  | "check"
+  | "copy"
+  | "x"
+  | "menu"
+  | "chevron"
+  | "back"
+  | "bag";
+
+
+// The tool types the server stores.
+type ToolType = "api_request" | "send_text" | "order";
+type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+type ParamType = "string" | "number" | "boolean";
+
+// Headers and parameters carry a local row id the server never sees. The rows
+// have no identity of their own on the wire — a configuration block is replaced
+// wholesale — so the id exists only to keep React keys stable while editing.
+type HeaderRow = { id: string; key: string; value: string };
+type ParamRow = {
+  id: string;
+  name: string;
+  type: ParamType;
+  description: string;
+  required: boolean;
+};
+type BodyFieldRow = { id: string; key: string; value: string; type: ParamType };
+
+// Tool is one stored tool flattened for editing: every variant's fields on one
+// object, so a form field does not have to reach through an optional block. Only
+// the fields belonging to `type` are ever sent (see toPayload).
+type Tool = {
+  id: string;
+  type: ToolType;
+  name: string;
+  description: string;
+  // Built in: shown with a Default badge, and can't be edited or deleted.
+  isSystem: boolean;
+  agentCount: number;
+  // API Request
+  method: HttpMethod;
+  url: string;
+  timeoutSeconds: number;
+  async: boolean;
+  headers: HeaderRow[];
+  parameters: ParamRow[];
+  bodyType: ToolBodyType;
+  bodyFields: BodyFieldRow[];
+  // Send Text
+  textBody: string;
+};
+
+type Notice = { kind: "success" | "error"; text: string };
+
+
+const toolTypes: {
+  id: ToolType;
+  label: string;
+  icon: IconName;
+  accent: "primary" | "green" | "amber";
+  blurb: string;
+}[] = [
+  {
+    id: "api_request",
+    label: "API Request",
+    icon: "globe",
+    accent: "primary",
+    blurb: "Call an HTTP endpoint mid-chat and answer from the response.",
+  },
+  {
+    id: "send_text",
+    label: "Send Text",
+    icon: "message",
+    accent: "green",
+    blurb: "Send a link, address or reference as a WhatsApp message of its own.",
+  },
+  {
+    id: "order",
+    label: "Take Order",
+    icon: "bag",
+    accent: "amber",
+    blurb: "Take orders from customers during a chat and save them under Orders.",
+  },
+];
+
+// Only API requests can be created. The other types
+// stay in toolTypes so tools made before still show their own label and icon.
+function creatableToolTypes() {
+  const ids: ToolType[] = ["api_request"];
+  return toolTypes.filter((type) => ids.includes(type.id));
+}
+
+const httpMethods: HttpMethod[] = ["GET", "POST", "PUT", "PATCH", "DELETE"];
+const paramTypes: ParamType[] = ["string", "number", "boolean"];
+
+// GET and DELETE carry no body: their parameters and fixed fields go in the
+// query string instead, which is what the server's request builder does.
+function sendsBody(method: HttpMethod) {
+  return method !== "GET" && method !== "DELETE";
+}
+
+// fixedPreviewValue is a fixed field as the server sends it: a number as a
+// number and a boolean as one, so the preview matches the real request.
+function fixedPreviewValue(field: BodyFieldRow): unknown {
+  const trimmed = field.value.trim();
+  if (field.type === "number") {
+    const parsed = Number(trimmed);
+    return trimmed !== "" && Number.isFinite(parsed) ? parsed : field.value;
+  }
+  if (field.type === "boolean") return trimmed === "true";
+  return field.value;
+}
+
+// requestPreview shows the shape of what goes out, with each parameter as a
+// placeholder for what the model fills in. It mirrors buildRequest in the
+// server's tools/runner.ts.
+function requestPreview(tool: Tool): string {
+  const entries: [string, unknown][] = [];
+  for (const param of tool.parameters) {
+    const name = param.name.trim();
+    if (name) entries.push([name, `<${name}>`]);
+  }
+  for (const field of tool.bodyFields) {
+    const key = field.key.trim();
+    if (key) entries.push([key, fixedPreviewValue(field)]);
+  }
+  const pairs = entries
+    .map(([key, value]) => `${key}=${typeof value === "string" ? value : JSON.stringify(value)}`)
+    .join("&");
+
+  if (!sendsBody(tool.method)) {
+    const base = tool.url.trim() || "https://api.example.com/endpoint";
+    if (!pairs) return `${tool.method} ${base}`;
+    return `${tool.method} ${base}${base.includes("?") ? "&" : "?"}${pairs}`;
+  }
+  if (tool.bodyType === "form") {
+    return `Content-Type: application/x-www-form-urlencoded\n\n${pairs || "(empty)"}`;
+  }
+  return `Content-Type: application/json\n\n${JSON.stringify(Object.fromEntries(entries), null, 2)}`;
+}
+
+const nameLimit = toolBounds.nameLength;
+
+function toolMeta(type: ToolType) {
+  return toolTypes.find((item) => item.id === type) ?? toolTypes[0];
+}
+
+
+function emptyTool(id: string, type: ToolType, name: string, description: string): Tool {
+  const defaults = emptyApiRequestConfig();
+  return {
+    id,
+    type,
+    name,
+    description,
+    isSystem: false,
+    agentCount: 0,
+    method: defaults.method,
+    url: defaults.url,
+    timeoutSeconds: defaults.timeout_seconds,
+    async: defaults.async,
+    headers: [],
+    parameters: [],
+    bodyType: "json",
+    bodyFields: [],
+    textBody: "",
+  };
+}
+
+// rowId numbers the local-only ids on header and parameter rows. It is a module
+// counter rather than a random value so a server and client render agree.
+let rowCounter = 0;
+function rowId(prefix: string) {
+  rowCounter += 1;
+  return `${prefix}-${rowCounter}`;
+}
+
+// fromApi flattens a stored tool into the editing shape. Only the block matching
+// the tool's type is populated on the wire, so the other variants' fields fall
+// back to the empty defaults.
+function fromApi(tool: ApiTool): Tool {
+  const base = emptyTool(tool.id, tool.type, tool.name, tool.description);
+  base.isSystem = tool.is_system ?? false;
+  base.agentCount = tool.chat_agent_ids?.length ?? 0;
+  if (tool.api_request) {
+    base.method = tool.api_request.method;
+    base.url = tool.api_request.url;
+    base.timeoutSeconds = tool.api_request.timeout_seconds;
+    base.async = tool.api_request.async;
+    base.headers = (tool.api_request.headers ?? []).map((header) => ({
+      id: rowId("h"),
+      key: header.key,
+      value: header.value,
+    }));
+    base.parameters = (tool.api_request.parameters ?? []).map((param) => ({
+      id: rowId("p"),
+      name: param.name,
+      type: param.type,
+      description: param.description,
+      required: param.required,
+    }));
+    base.bodyType = tool.api_request.body_type === "form" ? "form" : "json";
+    base.bodyFields = (tool.api_request.body_fields ?? []).map((field) => ({
+      id: rowId("b"),
+      key: field.key,
+      value: field.value,
+      type: field.type,
+    }));
+  }
+  if (tool.send_text) {
+    base.textBody = tool.send_text.body;
+  }
+  return base;
+}
+
+// toConfig renders the one configuration block the tool's type reads. Sending
+// any other block is refused by the server, which is the behaviour that stops a
+// tool from looking configured while doing nothing.
+function toConfig(tool: Tool): Pick<
+  UpdateToolPayload,
+  "api_request" | "send_text"
+> {
+  switch (tool.type) {
+    case "api_request":
+      return {
+        api_request: {
+          method: tool.method,
+          url: tool.url.trim(),
+          timeout_seconds: tool.timeoutSeconds,
+          async: tool.async,
+          headers: tool.headers
+            .filter((header) => header.key.trim() !== "")
+            .map((header) => ({ key: header.key.trim(), value: header.value })),
+          parameters: tool.parameters.map((param) => ({
+            name: param.name.trim(),
+            type: param.type,
+            description: param.description.trim(),
+            required: param.required,
+          })),
+          body_type: tool.bodyType,
+          body_fields: tool.bodyFields.map((field) => ({
+            key: field.key.trim(),
+            value: field.value,
+            type: field.type,
+          })),
+        },
+      };
+    case "send_text":
+      return { send_text: { body: tool.textBody.trim() } };
+    default:
+      return {};
+  }
+}
+
+function toUpdatePayload(tool: Tool): UpdateToolPayload {
+  return {
+    name: tool.name.trim(),
+    description: tool.description.trim(),
+    ...toConfig(tool),
+  };
+}
+
+function toCreatePayload(tool: Tool): CreateToolPayload {
+  return {
+    type: tool.type as CreateToolPayload["type"],
+    name: tool.name.trim(),
+    description: tool.description.trim(),
+    ...toConfig(tool),
+  };
+}
+
+// isAbsoluteHttpUrl mirrors the endpoint check the server runs on a create, so
+// the create dialog can name the field before spending a round trip on it.
+function isAbsoluteHttpUrl(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > toolBounds.urlLength) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return (parsed.protocol === "http:" || parsed.protocol === "https:") && parsed.host !== "";
+  } catch {
+    return false;
+  }
+}
+
+// describeError turns a failed request into one line for the toast. A 400
+// carrying per-field errors names the first offending field, since that is
+// almost always the one to fix.
+function describeError(error: unknown, fallback: string): string {
+  if (error instanceof ToolError) {
+    const field = error.fieldErrors[0];
+    if (field) return `${field.field}: ${field.message}`;
+    return error.message;
+  }
+  return fallback;
+}
+
+function iconPaths(name: IconName): ReactNode {
+  switch (name) {
+    case "grid":
+      return (
+        <>
+          <rect height="9" rx="1.5" width="7" x="3" y="3" />
+          <rect height="5" rx="1.5" width="7" x="14" y="3" />
+          <rect height="9" rx="1.5" width="7" x="14" y="12" />
+          <rect height="5" rx="1.5" width="7" x="3" y="16" />
+        </>
+      );
+    case "list":
+      return (
+        <>
+          <path d="M8 6h13M8 12h13M8 18h13" />
+          <path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01" />
+        </>
+      );
+    case "agents":
+      return (
+        <>
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21v-1a6 6 0 0112 0v1" />
+          <path d="M19 8v4M21 10h-4" />
+        </>
+      );
+    case "phone":
+      return <path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3 19.5 19.5 0 01-6-6 19.8 19.8 0 01-3-8.6A2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.3 1.8.7 2.7a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.4-1.2a2 2 0 012.1-.4c.9.3 1.8.6 2.7.7a2 2 0 011.7 2z" />;
+    case "demo":
+      return (
+        <>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M10.2 8.6l5.6 3.4-5.6 3.4z" />
+        </>
+      );
+    case "chat":
+      return (
+        <>
+          <path d="M20.5 12.5a7.5 7.5 0 01-7.5 7.5H8l-4.5 2.5V12.5A7.5 7.5 0 0111 5h2a7.5 7.5 0 017.5 7.5z" />
+          <path d="M8.5 12h7M8.5 15.5h4" />
+        </>
+      );
+    case "calendar":
+      return (
+        <>
+          <rect height="18" rx="2" width="18" x="3" y="4" />
+          <path d="M16 2v4M8 2v4M3 10h18" />
+        </>
+      );
+    case "chart":
+      return (
+        <>
+          <path d="M4 19V5" />
+          <path d="M8 19v-6M12 19V9M16 19v-8M20 19V7" />
+        </>
+      );
+    case "settings":
+      return (
+        <>
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.6 1.6 0 00-1-1.5 1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H3a2 2 0 110-4h.1a1.6 1.6 0 001.5-1 1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V3a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H21a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z" />
+        </>
+      );
+    case "spark":
+      return <path d="M12 4l1.7 4.6L18 10l-4.3 1.4L12 16l-1.7-4.6L6 10l4.3-1.4L12 4z" />;
+    case "target":
+      return (
+        <>
+          <circle cx="12" cy="12" r="8.5" />
+          <circle cx="12" cy="12" r="4.5" />
+          <circle cx="12" cy="12" r="1" />
+        </>
+      );
+    case "key":
+      return (
+        <>
+          <circle cx="7.5" cy="14.5" r="3.5" />
+          <path d="M10 12l8-8" />
+          <path d="M14 8l2 2" />
+          <path d="M16 6l2 2" />
+        </>
+      );
+    case "book":
+      return (
+        <>
+          <path d="M4 4.5A2.5 2.5 0 016.5 2H20v15H6.5A2.5 2.5 0 004 19.5z" />
+          <path d="M4 19.5A2.5 2.5 0 016.5 17H20v5H6.5A2.5 2.5 0 014 19.5z" />
+        </>
+      );
+    case "wrench":
+      return <path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.8-3.8a6 6 0 01-7.9 7.9l-6.9 6.9a2.1 2.1 0 01-3-3l6.9-6.9a6 6 0 017.9-7.9l-3.8 3.8z" />;
+    case "globe":
+      return (
+        <>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18" />
+          <path d="M12 3a15 15 0 010 18 15 15 0 010-18z" />
+        </>
+      );
+    case "message":
+      return <path d="M21 11.5a8.4 8.4 0 01-9 8.4 8.9 8.9 0 01-3.8-.9L3 20.5l1.6-4.8A8.3 8.3 0 013.5 11 8.4 8.4 0 0112 3a8.4 8.4 0 019 8.5z" />;
+    case "hash":
+      return <path d="M9 3L7.5 21M16.5 3L15 21M3.5 8.5h17M3 15.5h17" />;
+    case "plus":
+      return <path d="M12 5v14M5 12h14" />;
+    case "search":
+      return (
+        <>
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" />
+        </>
+      );
+    case "trash":
+      return (
+        <>
+          <path d="M3 6h18" />
+          <path d="M8 6V4h8v2" />
+          <path d="M6 6l1 15h10l1-15" />
+          <path d="M10 11v6M14 11v6" />
+        </>
+      );
+    case "back":
+      return (
+        <>
+          <path d="M20 12H4" />
+          <path d="M10 6l-6 6 6 6" />
+        </>
+      );
+    case "bag":
+      return (
+        <>
+          <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
+          <path d="M3 6h18" />
+          <path d="M16 10a4 4 0 01-8 0" />
+        </>
+      );
+    case "chevron":
+      return <path d="M9 6l6 6-6 6" />;
+    case "copy":
+      return (
+        <>
+          <rect height="13" rx="2" width="13" x="9" y="9" />
+          <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+        </>
+      );
+    case "check":
+      return <path d="M5 12.5l4 4 10-10" />;
+    case "x":
+      return <path d="M18 6L6 18M6 6l12 12" />;
+    case "menu":
+      return <path d="M4 6h16M4 12h16M4 18h16" />;
+  }
+}
+
+function Icon({
+  name,
+  className,
+  size = 18,
+  stroke = "currentColor",
+  sw = 2,
+  fill = "none",
+}: {
+  name: IconName;
+  className?: string;
+  size?: number;
+  stroke?: string;
+  sw?: number;
+  fill?: string;
+}) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={className}
+      fill={fill}
+      height={size}
+      stroke={stroke}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={sw}
+      viewBox="0 0 24 24"
+      width={size}
+    >
+      {iconPaths(name)}
+    </svg>
+  );
+}
+
+export default function ToolsPage({ toolId }: { toolId?: string } = {}) {
+  const { getToken } = useAuth();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  // Orders were a tab here before they got their own page; old links still land.
+  const oldOrdersLink = searchParams.get("tab") === "orders";
+  useEffect(() => {
+    if (oldOrdersLink) router.replace("/dashboard/orders");
+  }, [oldOrdersLink, router]);
+  // "+ Create tool" on an agent links here with ?new=1: open the create dialog
+  // once, then drop the flag so a reload doesn't reopen it.
+  const wantsNew = searchParams.get("new") === "1";
+  useEffect(() => {
+    if (!wantsNew) return;
+    router.replace("/dashboard/tools");
+    openCreate();
+    // openCreate only resets the draft and opens the dialog.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantsNew]);
+  const [tools, setTools, hasCachedTools] = useCachedState<Tool[]>("tools-page:tools", []);
+  const [isLoading, setIsLoading] = useState(true);
+  // Tools cached from an earlier visit stay on screen while they refetch.
+  const showSkeleton = isLoading && !hasCachedTools;
+  const [loadError, setLoadError] = useState<string | null>(null);
+  // The open tool comes from the URL: /dashboard/tools/<id> shows it on its
+  // own page, the bare route shows the list.
+  const selectedId = toolId ?? null;
+  const openTool = (id: string) => router.push(`/dashboard/tools/${encodeURIComponent(id)}`);
+  const backToList = () => router.push("/dashboard/tools");
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [listPage, setListPage] = useState(1);
+  const [draftName, setDraftName] = useState("");
+  const [draftDescription, setDraftDescription] = useState("");
+  const [draftType, setDraftType] = useState<ToolType>("api_request");
+  // The whole request is set up here, so a POST tool is created with its body,
+  // headers and parameters rather than as an empty shell to finish later.
+  const [draftRequest, setDraftRequest] = useState<Tool>(() =>
+    emptyTool("", "api_request", "", "")
+  );
+  const patchDraftRequest = useCallback((patch: Partial<Tool>) => {
+    setDraftRequest((current) => ({ ...current, ...patch }));
+  }, []);
+  const [isCreating, setIsCreating] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<Tool | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  // Bumped whenever a tool is saved or reloaded, so the detail pane remounts on
+  // the stored values instead of holding a draft the server has since rewritten.
+  const [detailEpoch, setDetailEpoch] = useState(0);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 3500);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  // Load the user's tools once. A failure leaves the list empty with the reason
+  // shown in place, rather than an empty page that reads as "no tools yet".
+  useEffect(() => {
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const stored = await apiListTools(getToken);
+        if (cancelled) return;
+        const mapped = stored.map(fromApi);
+        setTools(mapped);
+        setLoadError(null);
+      } catch (error) {
+        if (cancelled) return;
+        setLoadError(describeError(error, "Could not load your tools."));
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [getToken, setTools]);
+
+  useEffect(() => {
+    if (!isCreateOpen && !pendingDelete) return;
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setPendingDelete(null);
+      setIsCreateOpen(false);
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isCreateOpen, pendingDelete]);
+
+  // The bare route shows the list only; a URL id opens that tool in a drawer
+  // over it (null when it no longer exists).
+  const selected = useMemo(
+    () => (selectedId ? tools.find((tool) => tool.id === selectedId) ?? null : null),
+    [tools, selectedId]
+  );
+
+
+  function openCreate() {
+    setDraftName("");
+    setDraftDescription("");
+    setDraftType("api_request");
+    setDraftRequest(emptyTool("", "api_request", "", ""));
+    setIsCreateOpen(true);
+  }
+
+  // createTool posts the new tool, with the request as set up in the dialog,
+  // and selects it.
+  async function createTool() {
+    if (isCreating) return;
+
+    const name = draftName.trim();
+    if (!name) {
+      setNotice({ kind: "error", text: "Give the tool a name first." });
+      return;
+    }
+    // The server enforces this too, but catching it here saves a round trip and
+    // can suggest a name that would work.
+    if (!isValidToolName(name)) {
+      const suggestion = suggestToolName(name);
+      setNotice({
+        kind: "error",
+        text: suggestion
+          ? `"${name}" is not a valid function name. Try "${suggestion}".`
+          : `"${name}" is not a valid function name — use lowercase letters, digits and underscores.`,
+      });
+      return;
+    }
+    if (!draftDescription.trim()) {
+      setNotice({ kind: "error", text: "Describe the tool — it is what the model reads." });
+      return;
+    }
+    // This mirrors what the server enforces, so a mistyped value is named here
+    // rather than coming back as a validation error on the whole request.
+    const isApiRequest = draftType === "api_request";
+    if (isApiRequest && !isAbsoluteHttpUrl(draftRequest.url)) {
+      setNotice({
+        kind: "error",
+        text: draftRequest.url.trim()
+          ? "The endpoint must be a full http:// or https:// URL."
+          : "An API request tool needs an endpoint URL.",
+      });
+      return;
+    }
+    const draft = isApiRequest
+      ? { ...draftRequest, name, description: draftDescription.trim() }
+      : emptyTool("", draftType, name, draftDescription.trim());
+    const payload = toCreatePayload(draft);
+
+    setIsCreating(true);
+    try {
+      const created = await apiCreateTool(payload, getToken);
+      const tool = fromApi(created);
+      setDetailEpoch((current) => current + 1);
+      setTools((current) => [tool, ...current]);
+      openTool(tool.id);
+      setIsCreateOpen(false);
+      setNotice({ kind: "success", text: `Tool "${tool.name}" created.` });
+    } catch (error) {
+      setNotice({ kind: "error", text: describeError(error, "Could not create the tool.") });
+    } finally {
+      setIsCreating(false);
+    }
+  }
+
+  // saveTool persists the detail pane's draft. The stored row the server returns
+  // replaces the local one, so what is on screen afterwards is what was actually
+  // saved rather than what was typed.
+  const saveTool = useCallback(
+    async (draft: Tool) => {
+      const saved = await apiUpdateTool(draft.id, toUpdatePayload(draft), getToken);
+      const tool = fromApi(saved);
+      setTools((current) => current.map((item) => (item.id === tool.id ? tool : item)));
+      setDetailEpoch((current) => current + 1);
+      setNotice({ kind: "success", text: `Tool "${tool.name}" saved.` });
+    },
+    [getToken, setTools]
+  );
+
+  // deleteTool removes the tool and, with it, every agent's attachment to it —
+  // the join rows cascade — so an agent using it stops offering that action.
+  async function deleteTool(tool: Tool) {
+    if (isDeleting) return;
+    setIsDeleting(true);
+    try {
+      await apiDeleteTool(tool.id, getToken);
+      setTools((current) => current.filter((item) => item.id !== tool.id));
+      if (selectedId === tool.id) backToList();
+      setPendingDelete(null);
+      setNotice({ kind: "success", text: `Tool "${tool.name}" deleted.` });
+    } catch (error) {
+      setNotice({ kind: "error", text: describeError(error, "Could not delete the tool.") });
+    } finally {
+      setIsDeleting(false);
+    }
+  }
+
+  return (
+    <div className="tools-shell app-accent-green">
+      <style dangerouslySetInnerHTML={{ __html: toolsCss }} />
+      <DashboardSidebar activeLabel="Tools" stackBelow={900} />
+
+      <main className="tools-main">
+        <div className={`tools-split${toolId ? " has-selection" : ""}`}>
+          <aside aria-label="Tools" className="tools-pane-list">
+            <header className="tools-page-head">
+              <div className="tools-page-heading">
+                <h1 className="tools-pane-title">Tools</h1>
+                <p className="tools-page-sub">
+                  {tools.length > 0
+                    ? `${tools.length} ${tools.length === 1 ? "tool" : "tools"} your agents can use`
+                    : "Actions your agents can take during a conversation"}
+                </p>
+              </div>
+              <button className="tools-page-new" onClick={openCreate} type="button">
+                <Icon name="plus" size={15} sw={2.4} />
+                <span className="head-label-full">New tool</span>
+                <span className="head-label-short">New</span>
+              </button>
+            </header>
+            <nav className="tools-pane-items">
+              {showSkeleton ? (
+                <PaneListSkeleton rows={4} variant="icon" />
+              ) : loadError && tools.length === 0 ? (
+                <p className="tools-pane-note">{loadError}</p>
+              ) : tools.length === 0 ? (
+                <div className="tools-list-blank">
+                  <span className="tools-list-blank-icon">
+                    <Icon name="wrench" size={22} sw={1.8} />
+                  </span>
+                  <strong>No tools yet</strong>
+                  <span>Tools let your agents take actions — look things up, hit APIs, take orders, and more.</span>
+                </div>
+              ) : (
+                pageOf(tools, listPage).items.map((tool) => {
+                  const isActive = selected?.id === tool.id;
+                  const meta = toolMeta(tool.type);
+                  return (
+                    <Link
+                      aria-current={isActive ? "page" : undefined}
+                      className={`tools-pane-item${isActive ? " is-active" : ""}`}
+                      href={`/dashboard/tools/${encodeURIComponent(tool.id)}`}
+                      key={tool.id}
+                    >
+                      <span className="tools-cell-icon">
+                        <Icon name={meta.icon} size={20} sw={1.8} />
+                      </span>
+                      <span className="tools-cell-body">
+                        <span className="tools-pane-item-name">{tool.name}</span>
+                        <span className="tools-pane-item-sub">
+                          {meta.label}
+                          {tool.isSystem ? " · Built in" : ""}
+                        </span>
+                      </span>
+                      <span className="tools-row-actions">
+                        {tool.isSystem ? <span className="tools-row-chip">Default</span> : null}
+                        <span className="tools-row-manage">
+                          Manage
+                          <Icon name="chevron" size={14} sw={2} />
+                        </span>
+                      </span>
+                    </Link>
+                  );
+                })
+              )}
+            </nav>
+            {!showSkeleton && tools.length > 0 ? (
+              <div className="tools-list-foot">
+                <ConversationPager
+                  label="Tool pages"
+                  noun={["tool", "tools"]}
+                  onPage={setListPage}
+                  page={pageOf(tools, listPage).page}
+                  pageSize={LIST_PAGE_SIZE}
+                  total={tools.length}
+                  totalPages={pageOf(tools, listPage).totalPages}
+                />
+              </div>
+            ) : null}
+          </aside>
+
+          {toolId ? (
+            <Link
+              aria-label="Close tool"
+              className="tools-drawer-backdrop"
+              href="/dashboard/tools"
+              scroll={false}
+            />
+          ) : null}
+
+          <section className="tools-pane-detail">
+            {selected?.isSystem ? (
+              <SystemToolDetail
+                key={`${selected.id}:${detailEpoch}`}
+                onBack={backToList}
+                tool={selected}
+              />
+            ) : selected ? (
+              <ToolDetail
+                key={`${selected.id}:${detailEpoch}`}
+                onBack={backToList}
+                onDelete={() => setPendingDelete(selected)}
+                onError={(message) => setNotice({ kind: "error", text: message })}
+                onSave={saveTool}
+                tool={selected}
+              />
+            ) : (showSkeleton || (toolId && isLoading)) && !loadError ? (
+              <DetailSkeleton />
+            ) : toolId ? (
+              <div className="tools-detail">
+                <Link className="tools-back" href="/dashboard/tools">
+                  <Icon name="back" size={15} sw={2.2} />
+                  Tools
+                </Link>
+                <div className="tools-empty">
+                  <span>
+                    {loadError ?? "This tool was not found. It may have been deleted."}
+                  </span>
+                </div>
+              </div>
+            ) : null}
+          </section>
+        </div>
+
+      </main>
+
+      {isCreateOpen ? (
+        <div
+          className="tools-modal-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setIsCreateOpen(false);
+          }}
+        >
+          <div
+            aria-labelledby="create-tool-title"
+            aria-modal="true"
+            className={`tools-modal${draftType === "api_request" ? " tools-modal-lg" : ""}`}
+            role="dialog"
+          >
+            <h2 className="tools-modal-title" id="create-tool-title">
+              Create tool
+            </h2>
+            <p className="tools-modal-copy">
+              Choose what the tool does, then name it the way you want the model to call it.
+            </p>
+
+            <div className="tools-modal-section">
+              <span className="tools-field-label">Tool type</span>
+              <div className="tools-type-grid">
+                {creatableToolTypes().map((type) => (
+                  <button
+                    aria-pressed={draftType === type.id}
+                    className={`tools-type-card${draftType === type.id ? " is-selected" : ""}`}
+                    key={type.id}
+                    onClick={() => setDraftType(type.id)}
+                    type="button"
+                  >
+                    <span className={`tools-tile tools-accent-${type.accent}`}>
+                      <Icon name={type.icon} size={16} />
+                    </span>
+                    <span style={{ minWidth: 0 }}>
+                      <span className="tools-type-name">{type.label}</span>
+                      <span className="tools-type-blurb">{type.blurb}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="tools-modal-section">
+              <label className="tools-field">
+                <span className="tools-field-label">Name</span>
+                <input
+                  autoFocus
+                  className="tools-input tools-mono"
+                  maxLength={nameLimit}
+                  onChange={(event) => setDraftName(event.target.value)}
+                  placeholder="check_availability"
+                  value={draftName}
+                />
+                <span className="tools-field-hint">
+                  Lowercase with underscores reads best — this is the function name the model sees.
+                </span>
+              </label>
+              <label className="tools-field">
+                <span className="tools-field-label">Description</span>
+                <textarea
+                  className="tools-textarea"
+                  maxLength={toolBounds.descriptionLength}
+                  onChange={(event) => setDraftDescription(event.target.value)}
+                  placeholder="Tell the model when to reach for this tool."
+                  value={draftDescription}
+                />
+              </label>
+
+              {draftType === "api_request" ? (
+                <>
+                  <div className="tools-grid-2">
+                    <label className="tools-field">
+                      <span className="tools-field-label">Method</span>
+                      <select
+                        className="tools-select"
+                        onChange={(event) =>
+                          patchDraftRequest({ method: event.target.value as HttpMethod })
+                        }
+                        value={draftRequest.method}
+                      >
+                        {httpMethods.map((method) => (
+                          <option key={method} value={method}>
+                            {method}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="tools-field">
+                      <span className="tools-field-label">Endpoint URL</span>
+                      <input
+                        className="tools-input tools-mono"
+                        maxLength={toolBounds.urlLength}
+                        onChange={(event) => patchDraftRequest({ url: event.target.value })}
+                        placeholder="https://api.example.com/v1/availability"
+                        value={draftRequest.url}
+                      />
+                    </label>
+                  </div>
+                  <HeadersEditor onPatch={patchDraftRequest} tool={draftRequest} />
+                </>
+              ) : (
+                <span className="tools-field-hint">
+                  Set a fixed message next, in the tool&apos;s own panel, or leave it blank to let
+                  the model write the message itself.
+                </span>
+              )}
+            </div>
+
+            {draftType === "api_request" ? (
+              <>
+                <div className="tools-modal-section">
+                  <span className="tools-field-label">Parameters</span>
+                  <span className="tools-field-hint">
+                    What the model fills in from the conversation before the request goes out.
+                  </span>
+                  <ParametersEditor onPatch={patchDraftRequest} tool={draftRequest} />
+                </div>
+                <div className="tools-modal-section">
+                  <span className="tools-field-label">
+                    {sendsBody(draftRequest.method) ? "Request body" : "Query string"}
+                  </span>
+                  <BodyEditor onPatch={patchDraftRequest} tool={draftRequest} />
+                </div>
+              </>
+            ) : null}
+
+            <div className="tools-modal-actions">
+              <button
+                className="tools-btn tools-btn-secondary"
+                onClick={() => setIsCreateOpen(false)}
+                type="button"
+              >
+                Cancel
+              </button>
+              <button
+                className="tools-btn tools-btn-primary"
+                disabled={isCreating}
+                onClick={createTool}
+                type="button"
+              >
+                <Icon name="plus" size={16} sw={2.4} />
+                {isCreating ? "Creating…" : "Create tool"}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {pendingDelete ? (
+        <div
+          className="tools-modal-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setPendingDelete(null);
+          }}
+        >
+          <div
+            aria-describedby="delete-tool-copy"
+            aria-labelledby="delete-tool-title"
+            aria-modal="true"
+            className="tools-modal tools-modal-sm"
+            role="dialog"
+          >
+            <div className="tools-modal-icon">
+              <Icon name="trash" size={20} />
+            </div>
+            <h2 className="tools-modal-title" id="delete-tool-title">
+              Delete tool
+            </h2>
+            <p className="tools-modal-copy" id="delete-tool-copy">
+              <strong>{pendingDelete.name}</strong> will be deleted and detached from every agent
+              using it, which stops those agents being able to take that action.
+              A reply already being written keeps it until that reply is sent.
+            </p>
+            <div className="tools-modal-actions">
+              <button
+                autoFocus
+                className="tools-btn tools-btn-secondary"
+                onClick={() => setPendingDelete(null)}
+                type="button"
+              >
+                Cancel
+              </button>
+              <button
+                className="tools-btn tools-btn-destructive"
+                disabled={isDeleting}
+                onClick={() => deleteTool(pendingDelete)}
+                type="button"
+              >
+                {isDeleting ? "Deleting…" : "Delete tool"}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {notice ? (
+        <div
+          className={`tools-toast ${notice.kind === "error" ? "tools-toast-error" : "tools-toast-success"}`}
+          role="status"
+        >
+          {notice.text}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+// SystemToolDetail shows a built-in tool. Nothing about it is set here: it is
+// switched on per agent, in the agent's Tools section.
+// IdCopy is Retell's "ID: know...e52" with a copy button; the full id is copied.
+function IdCopy({ id }: { id: string }) {
+  const [copied, setCopied] = useState(false);
+  const short = id.length > 12 ? `${id.slice(0, 4)}...${id.slice(-3)}` : id;
+  return (
+    <>
+      <span>ID: {short}</span>
+      <button
+        aria-label="Copy ID"
+        className="tools-rt-copy"
+        onClick={() => {
+          void navigator.clipboard?.writeText(id).then(() => {
+            setCopied(true);
+            window.setTimeout(() => setCopied(false), 1500);
+          });
+        }}
+        title={copied ? "Copied" : "Copy ID"}
+        type="button"
+      >
+        <Icon name={copied ? "check" : "copy"} size={13} />
+      </button>
+    </>
+  );
+}
+
+function SystemToolDetail({ tool, onBack }: { tool: Tool; onBack: () => void }) {
+  const meta = toolMeta(tool.type);
+
+  return (
+    <div className="tools-detail">
+      <button className="tools-back" onClick={onBack} type="button">
+        <Icon name="back" size={16} sw={2.2} />
+        All tools
+      </button>
+
+      <header className="tools-rt-head">
+        <div style={{ minWidth: 0 }}>
+          <h2 className="tools-rt-title">{tool.name}</h2>
+          <div className="tools-rt-line">
+            <span>{meta.label}</span>
+            <span className="tools-rt-dot" />
+            <span>Default</span>
+            <span className="tools-rt-dot" />
+            <span>{tool.agentCount} agent{tool.agentCount === 1 ? "" : "s"}</span>
+          </div>
+        </div>
+      </header>
+
+      <section className="tools-card">
+        <div className="tools-card-head">
+          <h3 className="tools-card-title">How it works</h3>
+          <div className="tools-card-copy">{tool.description}</div>
+        </div>
+        <div className="tools-card-body">
+          <p className="tools-field-hint tools-default-note">
+            This tool is built in, so it can&apos;t be deleted. To use it, open a chat agent, select
+            Take Order under Tools, then turn on order taking and write your order instructions.
+          </p>
+          <div className="tools-default-note">
+            <Link className="tools-btn tools-btn-primary tools-btn-sm" href="/dashboard/chat">
+              Open chat agents
+            </Link>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  );
+}
+
+// ToolDetail edits one tool. It holds its own draft rather than writing through
+// to the list on every keystroke: the tool is persisted with a PATCH, and a
+// request per character typed into a URL field would be both wasteful and, on a
+// half-typed URL, invalid.
+//
+// The parent keys this component on the tool id and the save epoch, so the draft
+// below always starts from stored values.
+// The request editors below are shared by the create dialog and the tool's
+// own panel, so a POST tool can be set up in full before it is first saved.
+type RequestEditorProps = { tool: Tool; onPatch: (patch: Partial<Tool>) => void };
+
+function HeadersEditor({ tool, onPatch }: RequestEditorProps) {
+  function addHeader() {
+    onPatch({ headers: [...tool.headers, { id: rowId("h"), key: "", value: "" }] });
+  }
+
+  function patchHeader(id: string, patch: Partial<HeaderRow>) {
+    onPatch({ headers: tool.headers.map((row) => (row.id === id ? { ...row, ...patch } : row)) });
+  }
+
+  function removeHeader(id: string) {
+    onPatch({ headers: tool.headers.filter((row) => row.id !== id) });
+  }
+
+  return (
+    <div className="tools-field">
+      <div className="tools-panel-title-row">
+        <span className="tools-field-label">Headers</span>
+        <button
+          className="tools-btn tools-btn-secondary tools-btn-sm"
+          disabled={tool.headers.length >= toolBounds.maxHeaders}
+          onClick={addHeader}
+          type="button"
+        >
+          <Icon name="plus" size={14} sw={2.4} />
+          Add header
+        </button>
+      </div>
+      {tool.headers.length === 0 ? (
+        <span className="tools-field-hint">
+          No headers set. A value is sent exactly as typed, so a key put here is stored
+          on the tool — prefer one scoped to what this tool needs.
+        </span>
+      ) : (
+        <div className="tools-rows">
+          {tool.headers.map((header) => (
+            <div className="tools-kv-row" key={header.id}>
+              <input
+                aria-label="Header name"
+                className="tools-input tools-mono"
+                onChange={(event) => patchHeader(header.id, { key: event.target.value })}
+                placeholder="Authorization"
+                value={header.key}
+              />
+              <input
+                aria-label="Header value"
+                className="tools-input tools-mono"
+                onChange={(event) => patchHeader(header.id, { value: event.target.value })}
+                placeholder="Bearer sk-live-..."
+                value={header.value}
+              />
+              <button
+                aria-label="Remove header"
+                className="tools-icon-button"
+                onClick={() => removeHeader(header.id)}
+                type="button"
+              >
+                <Icon name="x" size={15} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ParametersEditor({ tool, onPatch }: RequestEditorProps) {
+  function addParam() {
+    onPatch({
+      parameters: [
+        ...tool.parameters,
+        { id: rowId("p"), name: "", type: "string", description: "", required: false },
+      ],
+    });
+  }
+
+  function patchParam(id: string, patch: Partial<ParamRow>) {
+    onPatch({
+      parameters: tool.parameters.map((row) => (row.id === id ? { ...row, ...patch } : row)),
+    });
+  }
+
+  function removeParam(id: string) {
+    onPatch({ parameters: tool.parameters.filter((row) => row.id !== id) });
+  }
+
+  return (
+    <>
+      <div className="tools-panel-title-row">
+        <span className="tools-row-head">Function arguments</span>
+        <button
+          className="tools-btn tools-btn-secondary tools-btn-sm"
+          disabled={tool.parameters.length >= toolBounds.maxParameters}
+          onClick={addParam}
+          type="button"
+        >
+          <Icon name="plus" size={14} sw={2.4} />
+          Add parameter
+        </button>
+      </div>
+      {tool.parameters.length === 0 ? (
+        <span className="tools-field-hint">
+          No parameters — the model calls this tool with an empty payload.
+        </span>
+      ) : (
+        <div className="tools-rows">
+          {tool.parameters.map((param) => (
+            <div className="tools-param-row" key={param.id}>
+              <input
+                aria-label="Parameter name"
+                className="tools-input tools-mono"
+                onChange={(event) => patchParam(param.id, { name: event.target.value })}
+                placeholder="date"
+                value={param.name}
+              />
+              <select
+                aria-label="Parameter type"
+                className="tools-select"
+                onChange={(event) => patchParam(param.id, { type: event.target.value as ParamType })}
+                value={param.type}
+              >
+                {paramTypes.map((type) => (
+                  <option key={type} value={type}>
+                    {type}
+                  </option>
+                ))}
+              </select>
+              <input
+                aria-label="Parameter description"
+                className="tools-input"
+                onChange={(event) => patchParam(param.id, { description: event.target.value })}
+                placeholder="Requested day in YYYY-MM-DD form."
+                value={param.description}
+              />
+              <label className="tools-required">
+                <input
+                  checked={param.required}
+                  onChange={(event) => patchParam(param.id, { required: event.target.checked })}
+                  type="checkbox"
+                />
+                Required
+              </label>
+              <button
+                aria-label="Remove parameter"
+                className="tools-icon-button"
+                onClick={() => removeParam(param.id)}
+                type="button"
+              >
+                <Icon name="x" size={15} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+// BodyEditor is the body format and fixed fields on a POST, PUT or PATCH, and
+// the fixed query values on a GET or DELETE, with a preview of what goes out.
+function BodyEditor({ tool, onPatch }: RequestEditorProps) {
+  function addBodyField() {
+    onPatch({
+      bodyFields: [...tool.bodyFields, { id: rowId("b"), key: "", value: "", type: "string" }],
+    });
+  }
+
+  function patchBodyField(id: string, patch: Partial<BodyFieldRow>) {
+    onPatch({
+      bodyFields: tool.bodyFields.map((row) => (row.id === id ? { ...row, ...patch } : row)),
+    });
+  }
+
+  function removeBodyField(id: string) {
+    onPatch({ bodyFields: tool.bodyFields.filter((row) => row.id !== id) });
+  }
+
+  return (
+    <>
+      {sendsBody(tool.method) ? (
+        <label className="tools-field tools-body-format">
+          <span className="tools-field-label">Body format</span>
+          <select
+            className="tools-select"
+            onChange={(event) => onPatch({ bodyType: event.target.value as ToolBodyType })}
+            value={tool.bodyType}
+          >
+            <option value="json">JSON (application/json)</option>
+            <option value="form">Form (x-www-form-urlencoded)</option>
+          </select>
+          <span className="tools-field-hint">
+            JSON suits most APIs and webhooks (Make, Zapier, n8n). Pick Form when the
+            endpoint expects form fields.
+          </span>
+        </label>
+      ) : null}
+
+      <div className="tools-field">
+        <div className="tools-panel-title-row">
+          <span className="tools-field-label">
+            {sendsBody(tool.method) ? "Fixed body fields" : "Fixed query values"}
+          </span>
+          <button
+            className="tools-btn tools-btn-secondary tools-btn-sm"
+            disabled={tool.bodyFields.length >= toolBounds.maxParameters}
+            onClick={addBodyField}
+            type="button"
+          >
+            <Icon name="plus" size={14} sw={2.4} />
+            Add field
+          </button>
+        </div>
+        {tool.bodyFields.length === 0 ? (
+          <span className="tools-field-hint">
+            None. Add a field for a value the endpoint needs on every request that the
+            model shouldn&apos;t choose — a form id, an action name, a store id.
+          </span>
+        ) : (
+          <div className="tools-rows">
+            {tool.bodyFields.map((field) => (
+              <div className="tools-body-row" key={field.id}>
+                <input
+                  aria-label="Field name"
+                  className="tools-input tools-mono"
+                  onChange={(event) => patchBodyField(field.id, { key: event.target.value })}
+                  placeholder="source"
+                  value={field.key}
+                />
+                <select
+                  aria-label="Field type"
+                  className="tools-select"
+                  onChange={(event) =>
+                    patchBodyField(field.id, {
+                      type: event.target.value as ParamType,
+                      value: event.target.value === "boolean" ? "true" : field.value,
+                    })
+                  }
+                  value={field.type}
+                >
+                  {paramTypes.map((type) => (
+                    <option key={type} value={type}>
+                      {type}
+                    </option>
+                  ))}
+                </select>
+                {field.type === "boolean" ? (
+                  <select
+                    aria-label="Field value"
+                    className="tools-select"
+                    onChange={(event) => patchBodyField(field.id, { value: event.target.value })}
+                    value={field.value === "false" ? "false" : "true"}
+                  >
+                    <option value="true">true</option>
+                    <option value="false">false</option>
+                  </select>
+                ) : (
+                  <input
+                    aria-label="Field value"
+                    className="tools-input tools-mono"
+                    inputMode={field.type === "number" ? "decimal" : undefined}
+                    onChange={(event) => patchBodyField(field.id, { value: event.target.value })}
+                    placeholder={field.type === "number" ? "1" : "whatsapp"}
+                    value={field.value}
+                  />
+                )}
+                <button
+                  aria-label="Remove field"
+                  className="tools-icon-button"
+                  onClick={() => removeBodyField(field.id)}
+                  type="button"
+                >
+                  <Icon name="x" size={15} />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="tools-field">
+        <span className="tools-field-label">What is sent</span>
+        <pre className="tools-test-pre">{requestPreview(tool)}</pre>
+        <span className="tools-field-hint">
+          {tool.parameters.some((param) => param.name.trim())
+            ? "Values in <angle brackets> are filled in by the agent from the conversation."
+            : "Add parameters above for the values the agent should fill in."}
+        </span>
+      </div>
+    </>
+  );
+}
+
+function ToolDetail({
+  tool,
+  onSave,
+  onDelete,
+  onError,
+  onBack,
+}: {
+  tool: Tool;
+  onSave: (draft: Tool) => Promise<void>;
+  onDelete: () => void;
+  onError: (message: string) => void;
+  onBack: () => void;
+}) {
+  const [draft, setDraft] = useState<Tool>(tool);
+  const [isSaving, setIsSaving] = useState(false);
+  const meta = toolMeta(draft.type);
+  const isDirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(tool), [draft, tool]);
+
+  function patchTool(patch: Partial<Tool>) {
+    setDraft((current) => ({ ...current, ...patch }));
+  }
+
+  async function save() {
+    if (isSaving || !isDirty) return;
+    if (!isValidToolName(draft.name.trim())) {
+      const suggestion = suggestToolName(draft.name);
+      onError(
+        suggestion
+          ? `"${draft.name}" is not a valid function name. Try "${suggestion}".`
+          : "Use lowercase letters, digits and underscores for the function name."
+      );
+      return;
+    }
+    setIsSaving(true);
+    try {
+      await onSave(draft);
+    } catch (error) {
+      onError(describeError(error, "Could not save the tool."));
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  return (
+    <div className="tools-detail">
+      <button className="tools-back" onClick={onBack} type="button">
+        <Icon name="back" size={16} sw={2.2} />
+        All tools
+      </button>
+
+      <header className="tools-rt-head">
+        <div style={{ minWidth: 0 }}>
+          <h2 className="tools-rt-title">{draft.name}</h2>
+          <div className="tools-rt-line">
+            <IdCopy id={tool.id} />
+            <span className="tools-rt-dot" />
+            <span>{meta.label}</span>
+            {draft.type === "api_request" ? (
+              <>
+                <span className="tools-rt-dot" />
+                <span>{draft.async ? "Async" : "Blocking"}</span>
+                <span className="tools-rt-dot" />
+                <span>
+                  {draft.parameters.length} parameter{draft.parameters.length === 1 ? "" : "s"}
+                </span>
+              </>
+            ) : null}
+            {isDirty ? (
+              <>
+                <span className="tools-rt-dot" />
+                <span className="tools-rt-unsaved">Unsaved changes</span>
+              </>
+            ) : null}
+          </div>
+        </div>
+        <div className="tools-rt-buttons">
+          <button
+            className="tools-dark-btn"
+            disabled={!isDirty || isSaving}
+            onClick={save}
+            type="button"
+          >
+            <Icon name="check" size={16} sw={2.4} />
+            {isSaving ? "Saving…" : "Save"}
+          </button>
+          <button aria-label={`Delete ${draft.name}`} className="tools-outline-icon" onClick={onDelete} title="Delete tool" type="button">
+            <Icon name="trash" size={16} />
+          </button>
+        </div>
+      </header>
+
+      <section className="tools-card">
+        <div className="tools-card-head">
+          <h3 className="tools-card-title">Tool details</h3>
+          <div className="tools-card-copy">What the model reads when deciding to call this.</div>
+        </div>
+        <div className="tools-card-body">
+          <label className="tools-field">
+            <span className="tools-field-label">Name</span>
+            <input
+              className="tools-input tools-mono"
+              maxLength={nameLimit}
+              onChange={(event) => patchTool({ name: event.target.value })}
+              value={draft.name}
+            />
+          </label>
+          <label className="tools-field">
+            <span className="tools-field-label">Description</span>
+            <textarea
+              className="tools-textarea"
+              onChange={(event) => patchTool({ description: event.target.value })}
+              placeholder="Tell the model when to reach for this tool."
+              value={draft.description}
+            />
+          </label>
+        </div>
+      </section>
+
+      {draft.type === "api_request" ? (
+        <>
+          <section className="tools-card">
+            <div className="tools-card-head">
+              <h3 className="tools-card-title">Request</h3>
+              <div className="tools-card-copy">
+                Where the request goes while the reply waits on it.
+              </div>
+            </div>
+            <div className="tools-card-body">
+              <div className="tools-grid-2">
+                <label className="tools-field">
+                  <span className="tools-field-label">Method</span>
+                  <select
+                    className="tools-select"
+                    onChange={(event) => patchTool({ method: event.target.value as HttpMethod })}
+                    value={draft.method}
+                  >
+                    {httpMethods.map((method) => (
+                      <option key={method} value={method}>
+                        {method}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="tools-field">
+                  <span className="tools-field-label">Server URL</span>
+                  <input
+                    className="tools-input tools-mono"
+                    onChange={(event) => patchTool({ url: event.target.value })}
+                    placeholder="https://api.example.com/v1/availability"
+                    value={draft.url}
+                  />
+                </label>
+              </div>
+
+              <div className="tools-grid-2">
+                <label className="tools-field">
+                  <span className="tools-field-label">Timeout (s)</span>
+                  <input
+                    className="tools-input"
+                    max={toolBounds.timeoutMax}
+                    min={toolBounds.timeoutMin}
+                    onChange={(event) =>
+                      patchTool({ timeoutSeconds: Math.trunc(Number(event.target.value)) || 0 })
+                    }
+                    placeholder={String(toolBounds.timeoutDefault)}
+                    type="number"
+                    value={draft.timeoutSeconds || ""}
+                  />
+                </label>
+                <div className="tools-field">
+                  <span className="tools-field-label">Async</span>
+                  <button
+                    aria-pressed={draft.async}
+                    className={`tools-toggle${draft.async ? " is-on" : ""}`}
+                    onClick={() => patchTool({ async: !draft.async })}
+                    type="button"
+                  >
+                    <span className="tools-toggle-track">
+                      <span className="tools-toggle-knob" />
+                    </span>
+                    <span className="tools-toggle-label">
+                      {draft.async
+                        ? "Fire and keep talking"
+                        : "Wait for the response before replying"}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <HeadersEditor onPatch={patchTool} tool={draft} />
+            </div>
+          </section>
+
+          <section className="tools-card">
+            <div className="tools-card-head">
+              <h3 className="tools-card-title">Parameters</h3>
+              <div className="tools-card-copy">
+                What the model has to fill in before the request goes out.
+              </div>
+            </div>
+            <div className="tools-card-body">
+              <ParametersEditor onPatch={patchTool} tool={draft} />
+            </div>
+          </section>
+
+          <section className="tools-card">
+            <div className="tools-card-head">
+              <h3 className="tools-card-title">
+                {sendsBody(draft.method) ? "Request body" : "Query string"}
+              </h3>
+              <div className="tools-card-copy">
+                {sendsBody(draft.method)
+                  ? `A ${draft.method} sends the parameters above in its body, together with any fixed fields set here.`
+                  : `A ${draft.method} has no body, so the parameters above and any fixed values set here go in the URL.`}
+              </div>
+            </div>
+            <div className="tools-card-body">
+              <BodyEditor onPatch={patchTool} tool={draft} />
+            </div>
+          </section>
+
+          <ToolTestPanel draft={draft} isDirty={isDirty} />
+        </>
+      ) : null}
+
+      {draft.type === "send_text" ? (
+        <section className="tools-card">
+          <div className="tools-card-head">
+            <h3 className="tools-card-title">Message</h3>
+            <div className="tools-card-copy">
+              Sent into the chat as a WhatsApp message of its own.
+            </div>
+          </div>
+          <div className="tools-card-body">
+            <label className="tools-field">
+              <span className="tools-field-label">Body</span>
+              <textarea
+                className="tools-textarea"
+                onChange={(event) => patchTool({ textBody: event.target.value })}
+                placeholder="Here is the booking link we just talked about: ..."
+                value={draft.textBody}
+              />
+              <span className="tools-field-hint">
+                Leave blank to let the model write the message itself.
+              </span>
+            </label>
+          </div>
+        </section>
+      ) : null}
+
+    </div>
+  );
+}
+
+// argumentValue turns what was typed for one parameter into the JSON value the
+// model would have sent: a number for a number, a boolean for a boolean, and
+// nothing at all for an optional field left blank.
+function argumentValue(param: ParamRow, raw: string): unknown {
+  const trimmed = raw.trim();
+  if (trimmed === "") return undefined;
+  if (param.type === "number") {
+    const parsed = Number(trimmed);
+    return Number.isFinite(parsed) ? parsed : trimmed;
+  }
+  if (param.type === "boolean") return trimmed === "true";
+  return raw;
+}
+
+// prettyBody indents a JSON response so it can be read; anything else is shown
+// as it arrived.
+function prettyBody(body: string): string {
+  try {
+    return JSON.stringify(JSON.parse(body), null, 2);
+  } catch {
+    return body;
+  }
+}
+
+// ToolTestPanel runs the tool's request once, from the dashboard, through the
+// same code path an agent uses mid-conversation — so what it shows is exactly
+// what the agent would get. Unsaved edits are tested as they stand, which lets
+// a URL or parameter change be tried before it is saved.
+function ToolTestPanel({ draft, isDirty }: { draft: Tool; isDirty: boolean }) {
+  const { getToken } = useAuth();
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [isRunning, setIsRunning] = useState(false);
+  const [result, setResult] = useState<ToolTestResult | null>(null);
+  const [runError, setRunError] = useState<string | null>(null);
+
+  const namedParams = draft.parameters.filter((param) => param.name.trim() !== "");
+
+  async function run() {
+    if (isRunning) return;
+    setRunError(null);
+    if (!isAbsoluteHttpUrl(draft.url)) {
+      setRunError("Set a full http(s) Server URL above before testing.");
+      return;
+    }
+    const args: Record<string, unknown> = {};
+    for (const param of namedParams) {
+      const value = argumentValue(param, values[param.id] ?? "");
+      if (value !== undefined) args[param.name.trim()] = value;
+    }
+    setIsRunning(true);
+    setResult(null);
+    try {
+      const apiRequest = isDirty ? toConfig(draft).api_request : undefined;
+      setResult(await apiTestTool(draft.id, args, apiRequest, getToken));
+    } catch (error) {
+      setRunError(describeError(error, "The test could not be run."));
+    } finally {
+      setIsRunning(false);
+    }
+  }
+
+  return (
+    <section className="tools-card">
+      <div className="tools-card-head">
+        <h3 className="tools-card-title">Test tool</h3>
+        <div className="tools-card-copy">
+          Fill in the arguments the agent would send and run the request for real.
+        </div>
+      </div>
+      <div className="tools-card-body">
+        {namedParams.length === 0 ? (
+          <span className="tools-field-hint">
+            {draft.bodyFields.some((field) => field.key.trim())
+              ? "This tool has no parameters, so only its fixed fields are sent."
+              : "This tool has no parameters, so it is called with an empty payload."}
+          </span>
+        ) : (
+          <div className="tools-test-args">
+            {namedParams.map((param) => (
+              <label className="tools-field" key={param.id}>
+                <span className="tools-field-label">
+                  <span className="tools-mono">{param.name.trim()}</span>
+                  {param.required ? <span className="tools-test-req"> required</span> : null}
+                  <span className="tools-test-type"> · {param.type}</span>
+                </span>
+                {param.type === "boolean" ? (
+                  <select
+                    className="tools-select"
+                    onChange={(event) =>
+                      setValues((current) => ({ ...current, [param.id]: event.target.value }))
+                    }
+                    value={values[param.id] ?? ""}
+                  >
+                    <option value="">(not sent)</option>
+                    <option value="true">true</option>
+                    <option value="false">false</option>
+                  </select>
+                ) : (
+                  <input
+                    className="tools-input tools-mono"
+                    inputMode={param.type === "number" ? "decimal" : undefined}
+                    onChange={(event) =>
+                      setValues((current) => ({ ...current, [param.id]: event.target.value }))
+                    }
+                    placeholder={param.description || param.name}
+                    value={values[param.id] ?? ""}
+                  />
+                )}
+                {param.description ? (
+                  <span className="tools-field-hint">{param.description}</span>
+                ) : null}
+              </label>
+            ))}
+          </div>
+        )}
+
+        <div className="tools-test-actions">
+          <button
+            className="tools-btn tools-btn-primary"
+            disabled={isRunning}
+            onClick={run}
+            type="button"
+          >
+            <Icon name="spark" size={16} />
+            {isRunning ? "Running…" : "Run test"}
+          </button>
+          <span className="tools-field-hint">
+            {isDirty ? "Tests your unsaved changes. " : ""}
+            The request is really sent, so a tool that books or writes data will do it.
+          </span>
+        </div>
+
+        {runError ? <div className="tools-test-error">{runError}</div> : null}
+
+        {result ? (
+          <div className="tools-test-result" aria-live="polite">
+            <div className="tools-detail-sub">
+              <span className={`tools-badge ${result.ok ? "tools-badge-ok" : "tools-badge-fail"}`}>
+                {result.status_code ? `HTTP ${result.status_code}` : "No response"}
+              </span>
+              <span className="tools-badge tools-badge-neutral">{result.duration_ms} ms</span>
+              {result.content_type ? (
+                <span className="tools-badge tools-badge-neutral">{result.content_type}</span>
+              ) : null}
+            </div>
+
+            {result.error ? <div className="tools-test-error">{result.error}</div> : null}
+
+            <div className="tools-field">
+              <span className="tools-field-label">What the agent reads</span>
+              <pre className="tools-test-pre">{result.model_result || "—"}</pre>
+            </div>
+
+            {result.status_code ? (
+              <div className="tools-field">
+                <span className="tools-field-label">
+                  Response body{result.truncated ? " (first 20,000 characters)" : ""}
+                </span>
+                <pre className="tools-test-pre">{result.body ? prettyBody(result.body) : "(empty)"}</pre>
+                {result.ok && result.body.trim().toLowerCase() === "accepted" ? (
+                  <span className="tools-field-hint">
+                    &quot;Accepted&quot; is what a Make.com webhook answers when the scenario has no
+                    Webhook response module, so the agent gets no real data. Add one that returns
+                    the result.
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
+
+            {result.request ? (
+              <div className="tools-field">
+                <span className="tools-field-label">Request sent</span>
+                <pre className="tools-test-pre">
+                  {`${result.request.method} ${result.request.url}`}
+                  {result.request.body ? `\n\n${prettyBody(result.request.body)}` : ""}
+                </pre>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
+}

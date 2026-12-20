@@ -14,7 +14,9 @@ pnpm dev
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3005](http://localhost:3005) with your browser to see the result. Port 3000 is the backend's (`../wapnex-backend`), which the dashboard at `/dashboard` loads its data from.
+
+The `.env` file needs `NEXT_PUBLIC_BASE_SERVER_URL` (the backend's address), `NEXT_PUBLIC_SITE_URL` and the two Clerk keys. The backend must use the secret key of the same Clerk app, or it rejects every dashboard request.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 

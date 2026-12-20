@@ -10,7 +10,7 @@ export function JsonLd() {
         "@id": `${url}/#organization`,
         name: site.name,
         url,
-        logo: { "@type": "ImageObject", url: `${url}/logo.svg` },
+        logo: { "@type": "ImageObject", url: `${url}${site.logoPath}` },
         description: site.summary,
       },
       {
@@ -41,7 +41,7 @@ export function JsonLd() {
         url,
         description: site.summary,
         applicationCategory: "BusinessApplication",
-        applicationSubCategory: "WhatsApp AI chatbot builder",
+        applicationSubCategory: "WhatsApp AI chatbot maker",
         operatingSystem: "Web browser",
         isAccessibleForFree: true,
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
@@ -51,8 +51,8 @@ export function JsonLd() {
       {
         "@type": "HowTo",
         "@id": `${url}/#howto`,
-        name: "How to create a free WhatsApp AI chatbot without the Meta API",
-        description: "Build a no-code WhatsApp AI chatbot with Wapnex in three steps — no Meta API key required.",
+        name: "How to make a WhatsApp AI chatbot for free",
+        description: "Build a no-code WhatsApp AI chatbot with Wapnex in three steps. No Meta API key needed.",
         estimatedCost: { "@type": "MonetaryAmount", currency: "USD", value: "0" },
         step: steps.map((s, i) => ({
           "@type": "HowToStep",

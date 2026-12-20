@@ -74,11 +74,15 @@ export function SiteDocument({ children, lang = "en" }: { children: React.ReactN
         <ClerkProvider
           signInUrl="/login"
           signUpUrl="/signup"
-          signInFallbackRedirectUrl="/"
-          signUpFallbackRedirectUrl="/"
+          signInFallbackRedirectUrl="/dashboard"
+          signUpFallbackRedirectUrl="/dashboard/chat"
           afterSignOutUrl="/"
           localization={{ signIn: { start: { title: "Sign in to Wapnex" } } }}
           appearance={{
+            options: { logoImageUrl: site.logoPath, logoLinkUrl: "/" },
+            // The auth layout already shows the Wapnex logo above both forms.
+            signIn: { options: { logoPlacement: "none" } },
+            signUp: { options: { logoPlacement: "none" } },
             variables: {
               colorPrimary: "#008562",
               colorForeground: "#102c26",
