@@ -25,6 +25,5 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: aiCrawlers, allow: "/" },
     ],
     sitemap: `${site.url}/sitemap.xml`,
-    host: site.url,
   };
 }

@@ -47,6 +47,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   const post = findPost((await params).slug);
   if (!post) notFound();
   const { sections, faqs, sources } = contents[post.slug];
+  const plainFaqs = faqs.flatMap(({ q, a }) => (typeof a === "string" ? [{ q, a }] : []));
   const at = posts.indexOf(post);
   const next = [1, 2, 3].map((step) => posts[(at + step) % posts.length]);
   const url = site.url + postPath(post);
@@ -109,7 +110,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
       </article>
       <aside className="wrap post-cta" aria-labelledby="cta-title">
         <div>
-          <h2 id="cta-title">Make your own WhatsApp AI agent, 100% free</h2>
+          <h2 id="cta-title">{("cta" in post && post.cta) || "Make your own WhatsApp AI agent, 100% free"}</h2>
           <p>Link your number with a QR code. No Meta API key needed, no coding and no limit on replies.</p>
         </div>
         <GlowCta />
@@ -148,6 +149,18 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
               { "@type": "ListItem", position: 3, name: post.title, item: url },
             ],
           },
+          // Only the answers written as plain text: one with a link in it has no text to give here.
+          ...(plainFaqs.length ? [{
+            "@type": "FAQPage",
+            "@id": `${url}#questions`,
+            url,
+            isPartOf: { "@id": `${url}#article` },
+            mainEntity: plainFaqs.map(({ q, a }) => ({
+              "@type": "Question",
+              name: q,
+              acceptedAnswer: { "@type": "Answer", text: a },
+            })),
+          }] : []),
         ],
       }} />
     </>

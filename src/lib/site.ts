@@ -11,7 +11,7 @@ export const site = {
     "Make a WhatsApp AI chatbot 100% free. No Meta API key needed, no coding, no reply limits. Scan a QR code and AI answers your customers 24/7.",
   summary:
     "Wapnex is a 100% free WhatsApp AI chatbot maker for businesses. You link your existing WhatsApp number by scanning a QR code, with no Meta API key needed, and an AI agent trained on your business answers customers 24/7. It takes orders, understands voice notes and photos, sends files and follows up with customers who went quiet. There is no trial, no paid plan and no limit on AI replies.",
-  lastUpdated: "2026-12-20",
+  lastUpdated: "2026-12-21",
   // What people type into Google, from its autocomplete in the US and India on
   // 20 December 2026. The headings, FAQs and use cases below answer these.
   keywords: [

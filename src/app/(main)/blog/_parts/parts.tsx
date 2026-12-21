@@ -1,5 +1,6 @@
 import { Info } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
+import { StartLink } from "@/components/account-actions";
 
 export type PostContent = {
   sections: { id: string; title: string; content: ReactNode }[];
@@ -20,6 +21,16 @@ export function Path({ children }: { children: string }) {
 
 export function Steps({ children }: { children: ReactNode }) {
   return <ol className="post-steps">{children}</ol>;
+}
+
+/** The sign-up button inside an article, right after the steps a reader can now follow. */
+export function TryFree({ children }: { children: ReactNode }) {
+  return (
+    <aside className="post-try">
+      <p>{children}</p>
+      <StartLink />
+    </aside>
+  );
 }
 
 export function Note({ title, children }: { title: string; children: ReactNode }) {

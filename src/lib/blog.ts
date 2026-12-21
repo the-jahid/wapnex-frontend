@@ -3,10 +3,81 @@ export const blog = {
   path: "/blog",
   title: "WhatsApp AI guides for small businesses",
   description:
-    "Short answers on using AI on WhatsApp: take orders, add AI to groups, turn off Meta's agent, use ChatGPT and work out chatbot costs, with sources.",
+    "Short answers on using AI on WhatsApp for clinics, real estate, restaurants, online stores and schools, plus orders, groups, costs and Meta's AI, with sources.",
 };
 
+/** `cta` is the heading of the sign-up panel under the post, when it should name the reader's business. */
 export const posts = [
+  {
+    slug: "whatsapp-ai-receptionist-for-clinics",
+    title: "How to set up a free WhatsApp AI receptionist for your clinic",
+    seoTitle: "Free WhatsApp AI receptionist for clinics and doctors",
+    description:
+      "Let AI answer your clinic’s WhatsApp 24/7: timings, fees, doctors and appointment requests. What to automate, what it must never say, and a prompt to copy.",
+    answer:
+      "A WhatsApp AI receptionist answers the questions your front desk gets all day, such as timings, fees, which doctor is in and how to find you, and collects appointment requests with the patient’s name, age and preferred time. Your staff confirm the slot. It must never diagnose or suggest medicines, and it should hand emergencies and complaints to a person. With Wapnex you can set one up for free on your clinic’s existing number by scanning a QR code, with no Meta API key.",
+    category: "Clinics",
+    published: "2026-12-21",
+    updated: "2026-12-21",
+    cover: "A patient asks a clinic on WhatsApp for an appointment, and the AI sends the request to the front desk",
+    cta: "Make your clinic’s WhatsApp AI receptionist, 100% free",
+  },
+  {
+    slug: "whatsapp-ai-agent-for-real-estate",
+    title: "WhatsApp AI agent for real estate: reply to every lead in seconds",
+    seoTitle: "WhatsApp AI agent for real estate: free setup and templates",
+    description:
+      "Answer property enquiries on WhatsApp in seconds, day and night. The questions that qualify buyers, brochure sending, follow-up rules and copy-paste templates.",
+    answer:
+      "A WhatsApp AI agent for real estate replies to a property enquiry within seconds, asks what you would ask (buy or rent, area, budget, size, when they want to move and how they will pay), sends the brochure or floor plan and passes serious buyers to you with their details. Speed matters: Harvard Business Review found that firms that tried to contact a lead within an hour were nearly 7 times as likely to qualify it as firms that waited an hour longer. Wapnex does this free on your existing number, with no Meta API key.",
+    category: "Real estate",
+    published: "2026-12-21",
+    updated: "2026-12-21",
+    cover: "A late-night property enquiry on WhatsApp answered in seconds, next to the lead details the agent receives",
+    cta: "Make your real estate WhatsApp AI agent, 100% free",
+  },
+  {
+    slug: "whatsapp-ordering-system-for-restaurants",
+    title: "WhatsApp ordering system for restaurants: no commission on direct orders",
+    seoTitle: "WhatsApp ordering system for restaurants: 0% commission",
+    description:
+      "Delivery apps keep 15 to 30% of each order. See what Zomato, Swiggy, Uber Eats and DoorDash charge, work out your commission and take direct orders on WhatsApp.",
+    answer:
+      "A WhatsApp ordering system lets regular customers order from your restaurant in a chat. The AI sends the menu, takes the items, address and payment method, reads the order back and saves it once the customer says yes. Delivery apps keep about 15 to 30% of each order they bring you, while a direct WhatsApp order pays no commission, though you deliver it yourself. Wapnex does this free on your restaurant’s own number, with no Meta API key.",
+    category: "Restaurants",
+    published: "2026-12-21",
+    updated: "2026-12-21",
+    cover: "A biryani order taken on WhatsApp next to a bill where the delivery app’s 25% commission is crossed out",
+    cta: "Take direct orders on WhatsApp with AI, 100% free",
+  },
+  {
+    slug: "whatsapp-ai-agent-for-ecommerce",
+    title: "WhatsApp AI agent for e-commerce: answer buyers and take orders 24/7",
+    seoTitle: "WhatsApp AI agent for e-commerce: free for online sellers",
+    description:
+      "Sell on WhatsApp without typing every reply. The AI answers price, size and delivery questions, reads screenshots and voice notes, and takes COD orders, free.",
+    answer:
+      "A WhatsApp AI agent for an online store answers what buyers ask before they order, such as price, sizes, stock, delivery time and cash on delivery, from your own product list. It sends product photos, understands screenshots and voice notes, takes the order with a full address and saves it once the buyer confirms. You check the payment and ship. Wapnex does this free on your existing WhatsApp number, with no Meta API key and no limit on replies.",
+    category: "E-commerce",
+    published: "2026-12-21",
+    updated: "2026-12-21",
+    cover: "A buyer sends a product screenshot asking the price, and the AI replies with the price, sizes and cash on delivery",
+    cta: "Make your store’s WhatsApp AI agent, 100% free",
+  },
+  {
+    slug: "whatsapp-chatbot-for-schools-and-coaching",
+    title: "WhatsApp chatbot for schools and coaching centres: answer every enquiry",
+    seoTitle: "WhatsApp chatbot for education: admission enquiries, free",
+    description:
+      "Parents ask about fees, batches and timings at all hours. A free WhatsApp AI answers from your prospectus, sends the brochure and never promises ranks.",
+    answer:
+      "A WhatsApp chatbot for a school or coaching centre answers what parents and students ask before they enrol, such as fees, batches, timings, eligibility and location, from your own prospectus. It sends the brochure, collects the student’s details for a counselling call or campus visit, and follows up with families who went quiet. It must never promise ranks or marks, which India’s 2024 coaching guidelines forbid. Wapnex does this free on your existing number, with no Meta API key.",
+    category: "Education",
+    published: "2026-12-21",
+    updated: "2026-12-21",
+    cover: "A parent asks about NEET course fees on WhatsApp, and the AI replies with the fee, the start date and the brochure",
+    cta: "Make your admissions WhatsApp chatbot, 100% free",
+  },
   {
     slug: "take-orders-on-whatsapp",
     title: "How to take orders on WhatsApp without the Orders tab",
