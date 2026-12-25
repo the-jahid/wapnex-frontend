@@ -1,6 +1,6 @@
 import { Info } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
-import { StartLink } from "@/components/account-actions";
+import { StartLink, type StartLabels } from "@/components/account-actions";
 
 export type PostContent = {
   sections: { id: string; title: string; content: ReactNode }[];
@@ -24,11 +24,11 @@ export function Steps({ children }: { children: ReactNode }) {
 }
 
 /** The sign-up button inside an article, right after the steps a reader can now follow. */
-export function TryFree({ children }: { children: ReactNode }) {
+export function TryFree({ children, labels }: { children: ReactNode; labels?: StartLabels }) {
   return (
     <aside className="post-try">
       <p>{children}</p>
-      <StartLink />
+      <StartLink labels={labels} />
     </aside>
   );
 }
@@ -69,15 +69,19 @@ export function Table({ caption, head, rows, ours = false }: {
   );
 }
 
-/** A made-up WhatsApp conversation. `ai` lines are the agent's. */
-export function Chat({ label, lines }: { label: string; lines: { who: string; text: string; ai?: boolean }[] }) {
+/** A made-up WhatsApp conversation. `ai` lines are the agent's, marked with `aiTag`. */
+export function Chat({ label, lines, aiTag = " (AI)" }: {
+  label: string;
+  lines: { who: string; text: string; ai?: boolean }[];
+  aiTag?: string;
+}) {
   return (
     <figure className="post-chat">
       <figcaption>{label}</figcaption>
       <ol>
         {lines.map(({ who, text, ai }, i) => (
           <li key={i} data-ai={ai || undefined}>
-            <b>{who}{ai && " (AI)"}:</b> <span>{text}</span>
+            <b>{who}{ai && aiTag}:</b> <span>{text}</span>
           </li>
         ))}
       </ol>

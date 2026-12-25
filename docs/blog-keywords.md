@@ -36,3 +36,27 @@ Change the post's `updated` date in `src/lib/blog.ts` only when its text has rea
 1. Add it to `src/lib/blog.ts`. The menu pages, sitemap, `llms.txt` and structured data read from there. FAQ answers written as plain text also go into the page's FAQPage data.
 2. Write its text in `src/app/(main)/blog/_posts` and list it in `_posts/index.ts`.
 3. Save a 1600 × 840 cover as `public/blog/<slug>.jpg`.
+
+## Guias em português (Brasil)
+
+Research from 25 December 2026. Phrases come from Google autocomplete with `hl=pt-BR&gl=br`. Search Console had no Brazilian data for wapnex.com yet, so these are targets to test. The industries are the ones Google suggests most after "chatbot whatsapp para", "ia para whatsapp" and "automação whatsapp para", leaving out the industries of the deleted December 2026 Portuguese guides (clothing stores, marmitarias, real estate, salons and pet shops).
+
+| Post | Main phrases | Angle |
+| --- | --- | --- |
+| [Advogados](https://wapnex.com/pt-br/blog/chatbot-whatsapp-para-advogados) | chatbot whatsapp para advogados, ia whatsapp para advogados, automação whatsapp para advogados, script atendimento whatsapp advogado, mensagem de saudação para clientes whatsapp advogado | The OAB's Provimento 205/2021 allows chatbots in so many words |
+| [Dentistas](https://wapnex.com/pt-br/blog/secretaria-virtual-ia-para-dentistas) | secretaria ia para dentistas, ia para clínicas odontológicas, chatbot para clínica odontológica, mensagem de confirmação de consulta odontológica, confirmação de consulta whatsapp | Art. 44 of the dental ethics code limits what the bot may say about prices |
+| [Estética](https://wapnex.com/pt-br/blog/ia-para-clinica-de-estetica-no-whatsapp) | ia para clínica de estética, secretaria ia para clinica de estetica, agente de ia para clinica de estetica, chatbot para clinica de estetica | Brazil is second in the ISAPS 2024 survey, and price questions arrive at night |
+| [Delivery](https://wapnex.com/pt-br/blog/pedidos-pelo-whatsapp-sem-taxa-do-ifood) | taxa do ifood para restaurante, quanto o ifood cobra do restaurante, taxa do ifood 2026, robo whatsapp para delivery, chatbot whatsapp para delivery | iFood fee searches are common, and the calculator answers them |
+| [Academias](https://wapnex.com/pt-br/blog/ia-no-whatsapp-para-academia) | ia para whatsapp academia, ia para atendimento academia, mensagem para alunos ausentes academia, mensagem para alunos inativos academia, mensagem para ex alunos de academia | Many "mensagem para alunos" template searches with weak results |
+
+The guides live under `/pt-br/blog`, with their own root layout (`src/app/pt-br/layout.tsx`) so the page says `lang="pt-BR"` and the header, footer and buttons are in Portuguese. They are not translations of the English guides, so they have no hreflang alternates. The two blog indexes link to each other. The dashboard menu names stay in English in the steps, with a Portuguese gloss, because the dashboard is translated automatically for Brazilian visitors.
+
+### Facts that go out of date
+
+- **iFood fees:** iFood's own pages refused automated reading, so the 12% and 23% commissions, the 3.2% online payment fee (3.5% in one guide for Plano Entrega), the R$ 110 and R$ 150 monthly fees and the R$ 1,800 threshold come from MenuAqui and Brendi. Check them in `_posts/delivery.tsx` and `_parts/ifood-calculator.tsx`.
+- **ISAPS:** the 2024 survey came out in June 2025. A new survey usually comes out each June. Update the figures in `_posts/estetica.tsx` and the answer in `src/lib/blog-pt.ts`.
+- **Gyms:** the 14.7 million members, more than 45,000 gyms and 7% come from SGB Media's article on the 2026 HFA Global Report, in `_posts/academias.tsx` and `blog-pt.ts`.
+- **WhatsApp in Brazil:** the 99%, 90%, 80% and 63% come from the Panorama Mobile Time/Opinion Box of February 2025. A new messaging edition replaces it.
+- **OAB and CFO rules:** the quotes are from Provimento 205/2021 and the 2023 edition of the dental ethics code. Check them if either council changes its advertising rules.
+
+To add a Portuguese post, add it to `src/lib/blog-pt.ts`, write its text in `src/app/pt-br/blog/_posts`, list it in `_posts/index.ts`, and save a 1600 × 840 cover as `public/pt-br/blog/<slug>.jpg`.

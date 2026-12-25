@@ -60,6 +60,9 @@
 .post-body section > ol:not(.post-steps) { list-style: decimal; }
 .post-body li::marker { color: var(--green); font-weight: 700; }
 
+.post-quote { padding: 2px 0 2px 22px; border-left: 4px solid var(--green); font-style: italic; color: #23483c; }
+.blog-other-language { margin-top: 18px; }
+
 .post-path b { padding: 2px 8px; border: 1px solid #cfe6da; border-radius: 8px; background: #f4fbf7; color: #0d4f3e; font-size: .92em; font-weight: 650; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .post-steps { counter-reset: step; display: grid; gap: 16px; }
 .post-steps li { position: relative; padding-left: 54px; min-height: 36px; padding-top: 2px; }

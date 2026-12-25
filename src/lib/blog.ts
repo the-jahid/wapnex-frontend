@@ -155,6 +155,7 @@ export function findPost(slug: string) {
   return posts.find((post) => post.slug === slug);
 }
 
-export function formatDate(date: string) {
-  return new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+/** "21 December 2026", or in the reader's language, such as pt-BR: "21 de dezembro de 2026". */
+export function formatDate(date: string, locale = "en-GB") {
+  return new Date(date).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AccountActions } from "@/components/account-actions";
+import { AccountActions, type StartLabels } from "@/components/account-actions";
 import { Logo } from "@/components/logo";
 import {
   MobileNav,
@@ -16,7 +16,17 @@ import { barNav, nav } from "@/lib/site";
 
 const menuId = "landing-menu";
 
-export function LandingHeader() {
+type NavLink = { href: string; label: string };
+
+/** Pages in another language pass their own links and words; the rest get the English ones. */
+export function LandingHeader({ items = nav, barItems = barNav, home, login, labels, menu }: {
+  items?: readonly NavLink[];
+  barItems?: readonly NavLink[];
+  home?: string;
+  login?: string;
+  labels?: StartLabels;
+  menu?: readonly [string, string];
+} = {}) {
   const [open, setOpen] = useState(false);
   const header = useRef<HTMLElement>(null);
 
@@ -44,18 +54,18 @@ export function LandingHeader() {
     <header ref={header} className="landing-header">
       <Navbar>
         <NavBody>
-          <Logo />
-          <NavItems items={barNav} />
-          <div className="account-actions"><AccountActions /></div>
+          <Logo label={home} />
+          <NavItems items={barItems} />
+          <div className="account-actions"><AccountActions login={login} labels={labels} /></div>
         </NavBody>
         <MobileNav>
           <MobileNavHeader>
-            <Logo onClick={() => setOpen(false)} />
-            <div className="account-actions"><AccountActions /></div>
-            <MobileNavToggle isOpen={open} controls={menuId} onClick={() => setOpen(!open)} />
+            <Logo label={home} onClick={() => setOpen(false)} />
+            <div className="account-actions"><AccountActions login={login} labels={labels} /></div>
+            <MobileNavToggle isOpen={open} controls={menuId} onClick={() => setOpen(!open)} labels={menu} />
           </MobileNavHeader>
           <MobileNavMenu id={menuId} isOpen={open}>
-            {nav.map((item) => (
+            {items.map((item) => (
               <a
                 key={item.href}
                 href={item.href}

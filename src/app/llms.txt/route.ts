@@ -1,4 +1,5 @@
 import { blog, postPath, posts } from "@/lib/blog";
+import { blogPt, postPathPt, postsPt } from "@/lib/blog-pt";
 import { comparison, faqs, features, included, site, steps, useCases } from "@/lib/site";
 
 export function GET() {
@@ -56,6 +57,14 @@ ${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
 
 ${posts.map((post) => `### [${post.title}](${site.url}${postPath(post)})\n\n${post.answer}`).join("\n\n")}
 
+## Guias em português (Brasil)
+
+O ${site.name} é um criador de chatbot de WhatsApp com IA 100% grátis: sem teste, sem plano pago e sem limite de respostas. Não precisa de chave de API da Meta nem de programação. Você conecta o número de WhatsApp ou WhatsApp Business que já usa lendo um QR code, e a IA responde os clientes 24 horas, em português, com as informações do seu negócio. Ela entende áudios e fotos, recebe pedidos, faz follow-up e chama uma pessoa da equipe quando precisa.
+
+${blogPt.description} Índice: ${site.url}${blogPt.path}
+
+${postsPt.map((post) => `### [${post.title}](${site.url}${postPathPt(post)})\n\n${post.answer}`).join("\n\n")}
+
 ## Links
 
 - [Home](${site.url}/)
@@ -65,6 +74,7 @@ ${posts.map((post) => `### [${post.title}](${site.url}${postPath(post)})\n\n${po
 - [Comparison](${site.url}/#compare)
 - [FAQ](${site.url}/#faq)
 - [Blog](${site.url}${blog.path})
+- [Blog em português](${site.url}${blogPt.path})
 - [Create a free chatbot](${site.signupUrl.startsWith("http") ? site.signupUrl : site.url + site.signupUrl})
 `;
 

@@ -135,16 +135,18 @@ export const MobileNavMenu = ({ id, children, className, isOpen }: {
   </AnimatePresence>
 );
 
-export const MobileNavToggle = ({ isOpen, controls, onClick }: {
+export const MobileNavToggle = ({ isOpen, controls, onClick, labels = ["Open navigation", "Close navigation"] }: {
   isOpen: boolean;
   controls: string;
   onClick: () => void;
+  /** Open, then close. */
+  labels?: readonly [string, string];
 }) => {
   const Icon = isOpen ? IconX : IconMenu2;
   return (
     <button
       type="button"
-      aria-label={isOpen ? "Close navigation" : "Open navigation"}
+      aria-label={isOpen ? labels[1] : labels[0]}
       aria-expanded={isOpen}
       aria-controls={controls}
       onClick={onClick}

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { StructuredData } from "@/components/json-ld";
+import Link from "next/link";
 import { blog, coverPath, postPath, posts } from "@/lib/blog";
+import { blogPt } from "@/lib/blog-pt";
 import { site } from "@/lib/site";
 import { PostCards } from "./_parts/post-cards";
 
@@ -23,6 +25,9 @@ export default function BlogPage() {
         <p className="eyebrow">Wapnex blog</p>
         <h1>{blog.title}</h1>
         <p className="intro">Every guide starts with the short answer. The steps, prices and sources follow.</p>
+        <p className="post-crumbs blog-other-language">
+          <Link href={blogPt.path} hrefLang="pt-BR">Guias em português para negócios no Brasil</Link>
+        </p>
       </header>
       <PostCards posts={posts} />
       <StructuredData data={{
