@@ -100,7 +100,11 @@ export const chatbotCost: PostContent = {
               ["Wapnex (ours)", "$0", "No limit"],
             ]}
           />
-          <p>For the first four, Meta’s message fee comes on top. Prices change, so check each page before you decide.</p>
+          <p>
+            For the first four, Meta’s message fee comes on top. Prices change, so check each page before you decide. Our{" "}
+            <Link href="/blog/free-wati-alternative">comparison of 10 WhatsApp tools</Link> shows what each one gives you for
+            free.
+          </p>
         </>
       ),
     },

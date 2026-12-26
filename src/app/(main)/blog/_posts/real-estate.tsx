@@ -98,8 +98,9 @@ export const realEstate: PostContent = {
             <li>Paste the instructions below into the agent’s <Path>System prompt</Path>, with your own WhatsApp number.</li>
             <li>Switch on <Path>Reply to voice messages</Path> and <Path>Read photos</Path>, so voice notes and screenshots of a listing get an answer too.</li>
             <li>
-              Put the number wherever leads find you: portal listings, “for sale” boards, your website, and ads that click
-              to WhatsApp, which open a chat with your number from Facebook or Instagram.
+              Put the number wherever leads find you: portal listings, “for sale” boards, your website,
+              and <Link href="/blog/whatsapp-lead-generation-ai">ads that click to WhatsApp</Link>, which open a chat with your
+              number from Facebook or Instagram.
             </li>
           </Steps>
           <CopyText title="Real estate agent instructions">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import { Note, Path, Steps, Table, type PostContent } from "../_parts/parts";
 
 export const turnOffAi: PostContent = {
@@ -107,7 +108,7 @@ export const turnOffAi: PostContent = {
           caption="Common problems and what to do"
           head={["What you see", "Why", "What to do"]}
           rows={[
-            ["No Meta Business Agent under Tools", "It is “only available in limited countries to select businesses”", "Nothing. You don’t have it"],
+            ["No Meta Business Agent under Tools", "It is “only available in limited countries to select businesses”", <Fragment key="none">Nothing to turn off. If you want it, see <Link href="/blog/whatsapp-business-ai-agent-not-showing">why it isn’t showing</Link></Fragment>],
             ["It still replies in an older chat", "Pausing covers new chats", "Reply yourself, or remove it from that chat"],
             ["You are on WhatsApp Web", "It can’t be paused or deleted there", "Use the app on your phone"],
             ["A customer asked for a person", "The AI hands the chat to you", "Tap Chats, then AI handoff, and answer"],

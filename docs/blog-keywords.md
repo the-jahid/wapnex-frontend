@@ -1,6 +1,6 @@
 # Blog keywords
 
-Research from 20 and 21 December 2026. Phrases come from Google autocomplete in the US and India. The topics were then checked against web results and official pages. No search volumes, difficulty scores or Search Console data for wapnex.com were available, so treat the phrases as targets to test.
+Research from 20, 21 and 26 December 2026. Phrases come from Google autocomplete in the US and India, and for the 26 December posts also the UK, the UAE and Nigeria. The topics were then checked against web results and official pages. No search volumes, difficulty scores or Search Console data for wapnex.com were available, so treat the phrases as targets to test.
 
 | Post | Main phrases | Why this topic |
 | --- | --- | --- |
@@ -14,13 +14,21 @@ Research from 20 and 21 December 2026. Phrases come from Google autocomplete in 
 | [Restaurants](https://wapnex.com/blog/whatsapp-ordering-system-for-restaurants) | whatsapp ordering system for restaurants, whatsapp automation for restaurants, how much commission does zomato take, zomato commission calculator, swiggy commission, direct ordering system for restaurants | Commission searches are common in India, and the calculator answers them |
 | [E-commerce](https://wapnex.com/blog/whatsapp-ai-agent-for-ecommerce) | whatsapp ai agent for ecommerce, whatsapp chatbot for ecommerce, whatsapp automation for ecommerce, whatsapp chatbot for shopify | The Business app lost its order tools in November 2026, and API replies are charged since October 2026 |
 | [Education](https://wapnex.com/blog/whatsapp-chatbot-for-schools-and-coaching) | whatsapp chatbot for education, whatsapp for schools, whatsapp business for schools, ai chatbot for school, whatsapp coaching centre | Admissions peak from January to April in India, and the 2024 coaching guidelines limit what a bot may promise |
+| [Free WATI alternative](https://wapnex.com/blog/free-wati-alternative) | wati alternative free, is wati free, wati free plan, aisensy alternative free, interakt alternative, manychat free alternative for whatsapp, respond io free alternative | People comparing paid tools are close to signing up. The angle is what each “free” plan leaves out |
+| [AI agent not showing](https://wapnex.com/blog/whatsapp-business-ai-agent-not-showing) | whatsapp business ai agent not showing, meta business agent not available, how to activate ai agent on whatsapp business, how to connect ai to whatsapp business | Meta said “globally” in June 2026 but offers it to select businesses only, so owners who already want AI can’t find it |
+| [Automate messages](https://wapnex.com/blog/automate-whatsapp-business-messages-free) | how to automate whatsapp business messages for free, whatsapp business automation free, free whatsapp automation tool, whatsapp automation without api | The app’s own tools send fixed texts, and the AI is the next step |
+| [Lead generation](https://wapnex.com/blog/whatsapp-lead-generation-ai) | whatsapp lead generation, whatsapp chatbot for lead generation, whatsapp lead qualification, how to get genuine leads from whatsapp advertising | Owners who pay for ads lose money on every chat nobody answers, and the calculator shows how much |
+| [Tradesmen](https://wapnex.com/blog/ai-receptionist-for-tradesmen) | ai receptionist for tradesmen, ai receptionist for plumbers, ai for electricians, free ai receptionist uk | Results are phone answering services from £29 a month. WhatsApp with photos is free |
 
-The five industry posts cover the industries Google suggests first after "whatsapp chatbot for": healthcare and appointment booking, e-commerce, real estate, restaurants and education. Each one ends its set-up steps with a sign-up box, and its `cta` in `src/lib/blog.ts` names the reader's business in the panel under the post.
+The five posts of 26 December are for owners who already want a tool. The five industry posts cover the industries Google suggests first after "whatsapp chatbot for": healthcare and appointment booking, e-commerce, real estate, restaurants and education. Each one ends its set-up steps with a sign-up box, and its `cta` in `src/lib/blog.ts` names the reader's business in the panel under the post.
 
 ## Facts that go out of date
 
 - **Meta's fees:** Meta may change rates every quarter. Update `src/app/(main)/blog/_parts/rates.ts` from the USD rate card on [Meta's pricing page](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing), and the 2027 answer in `_posts/chatbot-cost.tsx`.
-- **Platform prices:** WATI, Interakt, respond.io and AiSensy, in `_posts/chatbot-cost.tsx`, and "from about $55 a month" in `_posts/ecommerce.tsx`.
+- **Platform prices:** WATI, Interakt, respond.io and AiSensy, in `_posts/chatbot-cost.tsx`, and "from about $55 a month" in `_posts/ecommerce.tsx`. The free plans and prices of nine tools in `_posts/wati-alternative.tsx`, and WATI's $49 in its answer in `src/lib/blog.ts`. ManyChat's page refused automated reading, so its prices come from Featurebase.
+- **Meta Business Agent:** who can use it, the free limit and the paid plans Meta announced for "the coming months", in `_posts/ai-agent-not-showing.tsx`, `_posts/automate-messages.tsx` and `blog.ts`. Rewrite the first one if Meta opens it to everyone.
+- **AI phone receptionists:** the prices of five services in `_posts/tradesmen.tsx`, and "from £29 a month" in `blog.ts`. Ofcom publishes a new Online Nation each December: update the 92%. Checkatrade's and Ofcom's sites refused automated reading, so those figures were checked through search results.
+- **WhatsApp ads:** the 24% lower cost per lead, the countries without the Leads goal and the pre-filled message menu, in `_posts/lead-generation.tsx`.
 - **ChatGPT countries:** [OpenAI's help page](https://help.openai.com/en/articles/10193193-1-800-chatgpt-calling-and-messaging-chatgpt-with-your-phone) lists where it works.
 - **WhatsApp menus:** the steps for Meta Business Agent and Meta AI follow the WhatsApp Help Center pages listed under each post.
 - **Delivery-app commission:** Uber Eats (fees table in its US merchant terms), DoorDash's plan rates, New York City's fee caps and the reported Zomato and Swiggy range, in `_posts/restaurants.tsx`. The Zomato and Swiggy figures are press reports from 2025, not published rates.

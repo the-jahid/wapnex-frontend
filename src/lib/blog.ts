@@ -3,11 +3,81 @@ export const blog = {
   path: "/blog",
   title: "WhatsApp AI guides for small businesses",
   description:
-    "Short answers on using AI on WhatsApp for clinics, real estate, restaurants, online stores and schools, plus orders, groups, costs and Meta's AI, with sources.",
+    "Short answers on using AI on WhatsApp for clinics, real estate, restaurants, trades, shops and schools, plus leads, orders, costs and Meta's AI, with sources.",
 };
 
 /** `cta` is the heading of the sign-up panel under the post, when it should name the reader's business. */
 export const posts = [
+  {
+    slug: "free-wati-alternative",
+    title: "Free WATI alternative: what 10 WhatsApp tools really give you for $0",
+    seoTitle: "Free WATI alternative: 10 WhatsApp AI tools compared",
+    description:
+      "WATI has no free plan. See what AiSensy, Interakt, ManyChat, Tidio and others include for $0, what AI replies cost, and which one is free with no limit.",
+    answer:
+      "WATI has no free plan, only a 7-day trial, and its cheapest plan is $49 a month billed yearly, before Meta’s message fees. Most rivals that say “free” leave something out: AiSensy charges extra for its AI agent, ManyChat’s free plan doesn’t include WhatsApp and Tidio gives you 50 AI conversations once. If you mainly want AI to answer your customers, Wapnex is free on your existing number, with no Meta API key and no limit on replies.",
+    category: "Comparison",
+    published: "2026-12-26",
+    updated: "2026-12-26",
+    cover: "A checklist of “free” WhatsApp tools where a 7-day trial, paid AI and no WhatsApp are crossed off, and Wapnex is $0 with no limit",
+    cta: "Answer every WhatsApp message with AI, 100% free",
+  },
+  {
+    slug: "whatsapp-business-ai-agent-not-showing",
+    title: "WhatsApp Business AI agent not showing? Why, and what to do",
+    seoTitle: "WhatsApp Business AI agent not showing? How to fix it",
+    description:
+      "No AI agent under Tools? Meta offers it only to some businesses. Four things to check, how to ask for access and how to get free AI replies on WhatsApp today.",
+    answer:
+      "If there is no AI agent under Tools in your WhatsApp Business app, Meta hasn’t offered it to your business yet. WhatsApp says Meta Business Agent is “only available in limited countries to select businesses”, and that this isn’t a problem with your account. You can ask for updates, but there is no date. To get AI replies today, link your number to a free AI agent such as Wapnex with a QR code. There is no waitlist and you need no Meta API key.",
+    category: "WhatsApp Business",
+    published: "2026-12-26",
+    updated: "2026-12-26",
+    cover: "A Tools menu with a question mark where the AI agent should be, and a robot offering to answer customers today",
+    cta: "Get your WhatsApp AI agent today, 100% free",
+  },
+  {
+    slug: "automate-whatsapp-business-messages-free",
+    title: "How to automate WhatsApp Business messages for free",
+    seoTitle: "How to automate WhatsApp Business messages for free",
+    description:
+      "Set up WhatsApp Business greeting, away and quick replies, then add free AI that answers real questions. Steps, templates to copy and what needs the paid API.",
+    answer:
+      "The WhatsApp Business app has three free automations: a greeting message for new chats, an away message for when you’re closed, and quick replies you pick by typing “/”. They send the same text to everyone and never read the question. To answer real questions, take orders and follow up without typing, add an AI agent. Wapnex does this free on the number you already use, with no Meta API key and no limit on replies.",
+    category: "Automation",
+    published: "2026-12-26",
+    updated: "2026-12-26",
+    cover: "A question at 9:15 PM answered by an AI agent, above switches with AI replies on and greeting and away messages off",
+    cta: "Automate your WhatsApp replies, 100% free",
+  },
+  {
+    slug: "whatsapp-lead-generation-ai",
+    title: "WhatsApp lead generation with AI: from ad click to qualified lead",
+    seoTitle: "WhatsApp lead generation with AI: free setup and templates",
+    description:
+      "Turn ad clicks and links into WhatsApp leads. The first message to use, questions that show who will buy, a follow-up rule and a calculator for missed chats.",
+    answer:
+      "To generate leads on WhatsApp, give people one tap to message you (an ad that clicks to WhatsApp, a wa.me link or a QR code), answer within minutes, ask three or four questions that show who is ready to buy, and follow up once with those who go quiet. An AI agent can do everything after the tap, day and night, and send you only the leads that fit. Wapnex does this free on your existing number, with no Meta API key, so you pay only for your ads.",
+    category: "Leads",
+    published: "2026-12-26",
+    updated: "2026-12-26",
+    cover: "An ad for a trip to Bali opens a chat, the AI asks for the date, and the owner gets a hot lead with the budget",
+    cta: "Qualify your WhatsApp leads with AI, 100% free",
+  },
+  {
+    slug: "ai-receptionist-for-tradesmen",
+    title: "Free AI receptionist for tradesmen: win the job while you’re on another",
+    seoTitle: "Free AI receptionist for tradesmen, plumbers, electricians",
+    description:
+      "Let AI answer WhatsApp enquiries while you’re on a job. It asks for the postcode and photos and sends you the details. Free setup, scripts and price comparison.",
+    answer:
+      "An AI receptionist answers new enquiries while you’re on a job, asks for the postcode, the problem and photos, and sends you a short summary. Most of them answer phone calls and cost from £29 a month. Wapnex works on WhatsApp instead, and it’s free: customers message your normal number, the AI replies in seconds with no Meta API key needed, and you confirm the jobs you want. It doesn’t answer phone calls, so use your voicemail greeting to send missed callers to WhatsApp.",
+    category: "Trades",
+    published: "2026-12-26",
+    updated: "2026-12-26",
+    cover: "A robot in a hard hat answers a customer’s photo of a leak and sends the job request to the plumber’s WhatsApp",
+    cta: "Make your free AI receptionist for WhatsApp",
+  },
   {
     slug: "whatsapp-ai-receptionist-for-clinics",
     title: "How to set up a free WhatsApp AI receptionist for your clinic",
