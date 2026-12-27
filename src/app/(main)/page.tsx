@@ -1,4 +1,5 @@
 import { Check, Plus, ShieldCheck, Sparkles } from "lucide-react";
+import type { Metadata } from "next";
 import { ChatDemo } from "@/components/chat-demo";
 import { JsonLd } from "@/components/json-ld";
 import { Features } from "@/components/landing/features";
@@ -16,6 +17,14 @@ import { GlowingEffect } from "@/components/ui/glowing-effect";
 import { TextHoverEffect } from "@/components/ui/text-hover-effect";
 import { comparison, faqs, included, site } from "@/lib/site";
 import "./landing.css";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+    // The same facts without the page around them, for AI crawlers and assistants.
+    types: { "text/markdown": [{ url: "/llms.txt", title: "Wapnex in plain text for AI assistants" }] },
+  },
+};
 
 export default function Home() {
   return (

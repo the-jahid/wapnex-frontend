@@ -141,7 +141,8 @@
 .guides li:hover h3 { color: var(--green); }
 .guides li p { margin-top: 8px; font-size: 16px; line-height: 1.6; color: var(--muted); }
 .guides-all { display: inline-flex; align-items: center; gap: 8px; margin-top: 24px; font-weight: 600; color: #006f50; }
-.guides-all:hover { text-decoration: underline; text-underline-offset: 4px; }
+.guides-languages { display: grid; justify-items: start; gap: 10px; margin-top: 24px; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.guides-all:hover, .guides-languages a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 /* Closing call to action */
 .closing .beams { height: auto; min-height: 440px; padding-block: 84px; background: radial-gradient(ellipse at bottom, #0c5943, #0b332b); }
