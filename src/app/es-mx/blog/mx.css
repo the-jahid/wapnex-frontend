@@ -1,0 +1,12 @@
+/* On a phone, a table with four or more columns, or one inside .mx-stack, becomes one block per row, and
+   each value carries its column's name. Swiping sideways hid the last column, the one about Wapnex. */
+@media (max-width: 767px) {
+  .blog :is(.post-table[data-wide], .mx-stack .post-table) { position: relative; overflow: hidden; }
+  .blog :is(.post-table[data-wide], .mx-stack .post-table) :is(table, caption, tbody, tr, th) { display: block; }
+  .blog :is(.post-table[data-wide], .mx-stack .post-table) table { min-width: 0; }
+  .blog :is(.post-table[data-wide], .mx-stack .post-table) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .blog :is(.post-table[data-wide], .mx-stack .post-table) tbody th { padding: 14px 16px 6px; }
+  .blog :is(.post-table[data-wide], .mx-stack .post-table) td { display: flow-root; padding: 6px 16px 6px 142px; border-top: 0; }
+  .blog :is(.post-table[data-wide], .mx-stack .post-table) td::before { content: attr(data-label); float: left; width: 114px; margin-left: -126px; color: var(--muted); font-weight: 500; }
+  .blog :is(.post-table[data-wide], .mx-stack .post-table) td:last-child { padding-block: 10px 12px; }
+}

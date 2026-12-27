@@ -60,7 +60,7 @@ export function Table({ caption, head, rows, ours = false }: {
           {rows.map(([name, ...cells], i) => (
             <tr key={i}>
               <th scope="row">{name}</th>
-              {cells.map((cell, j) => <td key={j}>{cell}</td>)}
+              {cells.map((cell, j) => <td key={j} data-label={head[j + 1]}>{cell}</td>)}
             </tr>
           ))}
         </tbody>

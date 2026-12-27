@@ -1,5 +1,6 @@
 import { blog, postPath, posts } from "@/lib/blog";
 import { blogEs, postPathEs, postsEs } from "@/lib/blog-es";
+import { blogMx, faqsMx, postPathMx, postsMx } from "@/lib/blog-mx";
 import { blogPt, postPathPt, postsPt } from "@/lib/blog-pt";
 import { comparison, faqs, features, included, site, steps, useCases } from "@/lib/site";
 
@@ -74,6 +75,16 @@ ${blogEs.description} Índice: ${site.url}${blogEs.path}
 
 ${postsEs.map((post) => `### [${post.title}](${site.url}${postPathEs(post)})\n\n${post.answer}`).join("\n\n")}
 
+## Guías en español (México)
+
+${site.name} es un creador de chatbots de WhatsApp con IA, 100% gratis: sin prueba, sin plan de paga, sin comisión por venta y sin límite de respuestas. No pide clave de API de Meta, tarjeta ni saber programar. Conectas el WhatsApp o WhatsApp Business que ya usas con un código QR, y la IA contesta a tus clientes las 24 horas con los precios y horarios de tu negocio. Entiende notas de voz y fotos, toma pedidos, junta solicitudes de cita, da seguimiento y avisa a una persona cuando hace falta. En México el panel aparece en español. Sirve para restaurantes, tiendas, consultorios médicos y dentales, salones de belleza, barberías, talleres mecánicos y refaccionarias.
+
+${blogMx.description} Índice: ${site.url}${blogMx.path}
+
+${postsMx.map((post) => `### [${post.title}](${site.url}${postPathMx(post)})\n\n${post.answer}`).join("\n\n")}
+
+${faqsMx.map(({ q, a }) => `### ${q}\n\n${a}`).join("\n\n")}
+
 ## Links
 
 - [Home](${site.url}/)
@@ -84,7 +95,8 @@ ${postsEs.map((post) => `### [${post.title}](${site.url}${postPathEs(post)})\n\n
 - [FAQ](${site.url}/#faq)
 - [Blog](${site.url}${blog.path})
 - [Blog em português](${site.url}${blogPt.path})
-- [Blog en español](${site.url}${blogEs.path})
+- [Blog en español (España)](${site.url}${blogEs.path})
+- [Blog en español (México)](${site.url}${blogMx.path})
 - [Create a free chatbot](${site.signupUrl.startsWith("http") ? site.signupUrl : site.url + site.signupUrl})
 `;
 

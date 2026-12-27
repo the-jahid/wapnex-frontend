@@ -94,3 +94,29 @@ The guides live under `/es/blog`, with their own root layout (`src/app/es/layout
 - **Laws:** boe.es could not be opened during the research, so the legal points rest on notes from Consumo, Igualdad, Interior, AESAN and the AEPD.
 
 To add a Spanish post, add it to `src/lib/blog-es.ts`, write its text in `src/app/es/blog/_posts`, list it in `_posts/index.ts`, and save a 1600 × 840 cover as `public/es/blog/<slug>.jpg`.
+
+## Guías en español (México)
+
+Research from 27 December 2026. Phrases come from Google autocomplete with `hl=es-419&gl=mx`. Search Console had no Mexican data for wapnex.com yet, so these are targets to test. No study we found ranks Mexican industries by how much they use WhatsApp. These five have the most businesses in the DENUE of May 2026 among those where customers ask before they buy or book, plus steady autocomplete demand: retail (2,561,424), restaurants (740,231), beauty (310,869), vehicle repair (262,437), and dental and medical offices (162,096).
+
+| Post | Main phrases | Angle |
+| --- | --- | --- |
+| [Restaurantes](https://wapnex.com/es-mx/blog/cuanto-cobra-uber-eats-rappi-didi-food-restaurantes) | cuanto cobra uber eats a los restaurantes méxico, cuanto cobra rappi de comisión a restaurantes, cuanto cobra didi food a los restaurantes, calculadora comisión rappi, recibir pedidos por whatsapp gratis | Delivery fee searches are common, and the calculator answers them |
+| [Tiendas](https://wapnex.com/es-mx/blog/como-vender-por-whatsapp-con-ia) | vender por whatsapp con ia, mensajes para vender por whatsapp, qué responder cuando te preguntan el precio, cómo saber si un comprobante de transferencia es falso | Twelve messages to copy, and how to check a SPEI transfer |
+| [Consultorios](https://wapnex.com/es-mx/blog/recordatorio-de-citas-por-whatsapp-consultorios) | recordatorio de citas por whatsapp gratis, mensaje para confirmar cita médica, mensaje de recordatorio de cita dental, políticas de cancelación de citas médicas | Templates, plus the privacy law of 2025 |
+| [Belleza](https://wapnex.com/es-mx/blog/mensajes-y-politicas-para-citas-de-unas) | mensaje para confirmar cita de uñas, políticas de citas de uñas, anticipo para agendar cita, app para agendar citas de uñas gratis | What NOM-174 says about deposits |
+| [Talleres](https://wapnex.com/es-mx/blog/cotizacion-taller-mecanico-whatsapp) | formato de cotización taller mecánico, cotización taller mecánico ejemplos, garantía taller mecánico, app para taller mecánico gratis | A quote to copy that covers what the consumer law asks for |
+
+The guides live under `/es-mx/blog`, with their own root layout (`src/app/es-mx/layout.tsx`) so the page says `lang="es-MX"`. They are not translations of the guides for Spain, so they have no hreflang alternates. The index also answers five searches about the product itself. Those answers are `faqsMx` in `src/lib/blog-mx.ts`, and `llms.txt` prints them too. Wapzora's Spanish posts already cover restaurant chatbots, real estate, accountants, lawyers and clothing stores for Mexico, so these stay off those searches.
+
+### Facts that go out of date
+
+- **Delivery fees:** [Uber Eats](https://merchants.ubereats.com/mx/es/pricing/) at 25%, 27% and 29%, and [DiDi Food](https://www.didi-food.com/es-MX/store) at 30%. Rappi publishes none: the 20% to 35% is Parrot Software's estimate. Check `_posts/restaurantes.tsx`, `_parts/delivery-calculator.tsx` and `blog-mx.ts`.
+- **Tax withholding:** 2.5% ISR and half the IVA for 2027, in `_posts/restaurantes.tsx`. The Ley de Ingresos can change it every January.
+- **Appointment software:** Booksy from $499, AgendaPro from $299 and $4,500 with AI agents, Doctoralia Plus $2,340. They are in `_posts/belleza.tsx`, `_posts/consultorios.tsx` and `blog-mx.ts`.
+- **Kranko:** 30 cars free, then $299 a month, in `_posts/talleres.tsx`.
+- **Vehicle inspection:** the 2027 calendar covers only the State of Mexico's first half. Add the second half and Mexico City when they are published, in `_posts/talleres.tsx`.
+- **Chat Nube and Meta's agent:** how each one charges, in `_posts/tiendas.tsx` and `faqsMx`. Meta's agent is free up to a limit it does not publish, then [Meta One](https://about.fb.com/ltam/news/2026/09/presentamos-meta-one-un-servicio-de-suscripcion-con-mas-funciones-e-ia-para-crear-conectar-y-destacar/) from $229 a month (September 2026). WhatsApp's help pages still say it is only for "select businesses" in "limited countries". Tiendanube's page refused automated reading of the peso prices, so the post gives none.
+- **Laws:** diputados.gob.mx could not be opened during the research, so the articles were read on mley.mx and NOM-174 on the Secretaría de Economía's site. The consumer law does not cover non-commercial professional services, so the clinic guide does not cite it.
+
+To add a Mexican post, add it to `src/lib/blog-mx.ts`, write its text in `src/app/es-mx/blog/_posts`, list it in `_posts/index.ts`, and save a 1600 × 840 cover as `public/es-mx/blog/<slug>.jpg`. Keep the bottom 65 pixels of the cover empty: on a computer the short answer sits over them.
