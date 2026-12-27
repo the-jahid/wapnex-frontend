@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { blog, coverPath, postPath, posts } from "@/lib/blog";
+import { blogEs, coverPathEs, postPathEs, postsEs } from "@/lib/blog-es";
 import { blogPt, coverPathPt, postPathPt, postsPt } from "@/lib/blog-pt";
 import { site } from "@/lib/site";
 
@@ -28,6 +29,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: site.url + postPathPt(post),
       lastModified: post.updated,
       images: [site.url + coverPathPt(post)],
+    })),
+    {
+      url: site.url + blogEs.path,
+      lastModified: postsEs.map((post) => post.updated).sort().at(-1),
+    },
+    ...postsEs.map((post) => ({
+      url: site.url + postPathEs(post),
+      lastModified: post.updated,
+      images: [site.url + coverPathEs(post)],
     })),
   ];
 }

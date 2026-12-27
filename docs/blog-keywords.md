@@ -68,3 +68,29 @@ The guides live under `/pt-br/blog`, with their own root layout (`src/app/pt-br/
 - **OAB and CFO rules:** the quotes are from Provimento 205/2021 and the 2023 edition of the dental ethics code. Check them if either council changes its advertising rules.
 
 To add a Portuguese post, add it to `src/lib/blog-pt.ts`, write its text in `src/app/pt-br/blog/_posts`, list it in `_posts/index.ts`, and save a 1600 × 840 cover as `public/pt-br/blog/<slug>.jpg`.
+
+## Guías en español (España)
+
+Research from 27 December 2026. Phrases come from Google autocomplete with `hl=es&gl=es`. Search Console had no Spanish data for wapnex.com yet, so these are targets to test. No study we found ranks Spanish industries by how much they use WhatsApp. These five are the ones Google suggests most after phrases such as "chatbot whatsapp para" and "ia para", checked against how many businesses INE counts in each.
+
+| Post | Main phrases | Angle |
+| --- | --- | --- |
+| [Restaurantes](https://wapnex.com/es/blog/reservas-por-whatsapp-restaurantes) | reservas por whatsapp, sistema de reservas por whatsapp, chatbot whatsapp para restaurantes, no show restaurante, cuanto cobra thefork | Bookings and no-shows, with a calculator. Orders are in the English and Portuguese guides |
+| [Clínicas](https://wapnex.com/es/blog/chatbot-whatsapp-para-clinicas) | chatbot whatsapp para clínicas, ia para clínicas dentales, recordatorio de citas por whatsapp gratis, mensaje para confirmar cita médica | What the AEPD's guide says about appointments by WhatsApp |
+| [Peluquerías](https://wapnex.com/es/blog/booksy-precio-alternativa-gratis-whatsapp) | booksy precio, cuánto cuesta booksy al mes, alternativas a booksy, ia para peluquerías, mensaje para confirmar cita de uñas | Booksy price searches are common, and the calculator answers them |
+| [Inmobiliarias](https://wapnex.com/es/blog/ia-para-inmobiliarias-whatsapp) | ia para inmobiliarias, ia para inmobiliarias gratis, chatbot inmobiliario, agente ia para inmobiliarias, cómo filtrar inquilinos | What an agency may ask before a viewing, and who pays its fee |
+| [Apartamentos turísticos](https://wapnex.com/es/blog/ia-para-apartamentos-turisticos-whatsapp) | ia para apartamentos turísticos, ia para airbnb, mensaje de bienvenida para huéspedes airbnb, plantillas mensajes airbnb | Guest message templates, and why not to ask for a photo of the ID |
+
+The guides live under `/es/blog`, with their own root layout (`src/app/es/layout.tsx`) so the page says `lang="es-ES"`. They are not translations, so they have no hreflang alternates. The Spanish and Portuguese pages share one template, `src/app/(main)/blog/_parts/local-blog.tsx`. Wapzora's Spanish posts are written for Mexico, so these stay on Spanish prices and rules.
+
+### Facts that go out of date
+
+- **Booksy:** 34,99 € a month, 8 € per extra employee, Boost at 30 % up to 50 €, and the card fees, all plus IVA. Check [Booksy's price page](https://biz.booksy.com/es-es/precios), then `_posts/peluquerias.tsx`, `_parts/calculators.tsx` and `src/lib/blog-es.ts`.
+- **TheFork:** it does not publish its fees. The description comes from Menuveo, a competitor, and the post says so. The 3,3 % no-show rate is for 2025, from press reports, in `_posts/restaurantes.tsx` and `blog-es.ts`.
+- **AEPD health guide:** marked "En revisión" in December 2026. Reread page 17 when the new edition comes out, then update `_posts/clinicas.tsx` and `blog-es.ts`.
+- **WhatsApp use:** the 95,3 % is from CNMC's household panel for the second quarter of 2026, in `_posts/restaurantes.tsx`.
+- **INE:** the 714.237 home sales of 2025 are provisional, in `_posts/inmobiliarias.tsx`. The 341.001 tourist homes and 96,8 million visitors are in `_posts/apartamentos.tsx`. INE publishes the year's totals each February.
+- **Airbnb:** its rule on talking outside the platform, in `_posts/apartamentos.tsx` and `blog-es.ts`.
+- **Laws:** boe.es could not be opened during the research, so the legal points rest on notes from Consumo, Igualdad, Interior, AESAN and the AEPD.
+
+To add a Spanish post, add it to `src/lib/blog-es.ts`, write its text in `src/app/es/blog/_posts`, list it in `_posts/index.ts`, and save a 1600 × 840 cover as `public/es/blog/<slug>.jpg`.

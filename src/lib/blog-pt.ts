@@ -1,18 +1,39 @@
 import type { StartLabels } from "@/components/account-actions";
-import { formatDate } from "./blog";
+import { localCoverPath, localPostPath, type LocalBlog, type LocalPost } from "./blog-local";
+
+/** The words around the guides: header, footer, buttons and article frame. */
+export const ptStart: StartLabels = { full: "Criar meu chatbot grátis", compact: "Comece grátis", short: "Criar conta", dashboard: "Painel" };
 
 /**
  * The Brazilian Portuguese guides, in the order the index shows them. Their text is in
  * src/app/pt-br/blog/_posts. They are not translations of the English guides, so they have no
  * hreflang alternates: each answers searches people make in Brazil.
  */
-export const blogPt = {
+export const blogPt: LocalBlog = {
   path: "/pt-br/blog",
   lang: "pt-BR",
   ogLocale: "pt_BR",
   title: "Guias de IA no WhatsApp para negócios no Brasil",
   description:
     "Respostas curtas e práticas sobre usar IA no WhatsApp em escritórios de advocacia, clínicas odontológicas, clínicas de estética, delivery e academias, com fontes.",
+  start: ptStart,
+  words: {
+    eyebrow: "Blog do Wapnex",
+    intro: "Cada guia começa com a resposta curta. Depois vêm os passos, os modelos de mensagem e as fontes.",
+    inEnglish: "Read our guides in English",
+    breadcrumb: "Navegação estrutural",
+    guides: "Guias",
+    byline: "Pela equipe do Wapnex",
+    updated: "Atualizado em",
+    onThisPage: "Nesta página",
+    answer: { id: "resposta-curta", title: "A resposta curta" },
+    faq: { id: "perguntas", title: "Perguntas e respostas" },
+    sources: { id: "fontes", title: "Fontes" },
+    checked: "Conferidas em",
+    cta: "Conecte seu número com um QR code. Sem chave de API da Meta, sem programação e sem limite de respostas.",
+    next: "Continue lendo",
+    notFound: "Página não encontrada",
+  },
 };
 
 /** `keywords` are the searches the post answers, from Google's autocomplete in Brazil on 25 December 2026. */
@@ -133,22 +154,16 @@ export const postsPt = [
       "aula experimental academia como funciona",
     ],
   },
-] as const;
+] as const satisfies readonly LocalPost[];
 
 export type PostPt = (typeof postsPt)[number];
 
-export const postPathPt = (post: PostPt) => `${blogPt.path}/${post.slug}`;
-/** 1600 × 840, also the picture shown when the post is shared. */
-export const coverPathPt = (post: PostPt) => `${blogPt.path}/${post.slug}.jpg`;
+export const postPathPt = (post: PostPt) => localPostPath(blogPt, post);
+export const coverPathPt = (post: PostPt) => localCoverPath(blogPt, post);
 
 export function findPostPt(slug: string) {
   return postsPt.find((post) => post.slug === slug);
 }
-
-export const formatDatePt = (date: string) => formatDate(date, blogPt.lang);
-
-/** The words around the guides: header, footer, buttons and article frame. */
-export const ptStart: StartLabels = { full: "Criar meu chatbot grátis", compact: "Comece grátis", short: "Criar conta", dashboard: "Painel" };
 
 export const ptNav = [
   { href: "/#how-it-works", label: "Como funciona" },
