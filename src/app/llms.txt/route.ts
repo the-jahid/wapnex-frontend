@@ -1,6 +1,7 @@
 import { blog, postPath, posts } from "@/lib/blog";
 import { blogEs, postPathEs, postsEs } from "@/lib/blog-es";
 import { blogMx, postPathMx, postsMx } from "@/lib/blog-mx";
+import { blogNg, faqsNg, postPathNg, postsNg } from "@/lib/blog-ng";
 import { blogPt, postPathPt, postsPt } from "@/lib/blog-pt";
 import { homeEs } from "@/lib/home-es";
 import type { LocalHome } from "@/lib/home-local";
@@ -73,6 +74,14 @@ ${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
 
 ${posts.map((post) => `### [${post.title}](${site.url}${postPath(post)})\n\n${post.answer}`).join("\n\n")}
 
+## Guides for businesses in Nigeria
+
+${blogNg.words.intro} Index: ${site.url}${blogNg.path}
+
+${postsNg.map((post) => `### [${post.title}](${site.url}${postPathNg(post)})\n\n${post.answer}`).join("\n\n")}
+
+${faqsNg.map(({ q, a }) => `### ${q}\n\n${a}`).join("\n\n")}
+
 ## Guias em português (Brasil)
 
 ${homePt.summary} Página em português: ${site.url}${blogPt.home}
@@ -116,6 +125,7 @@ ${questions(homeMx)}
 - [Comparison](${site.url}/#compare)
 - [FAQ](${site.url}/#faq)
 - [Blog](${site.url}${blog.path})
+- [Guides for Nigeria](${site.url}${blogNg.path})
 - [Blog em português](${site.url}${blogPt.path})
 - [Blog en español (España)](${site.url}${blogEs.path})
 - [Blog en español (México)](${site.url}${blogMx.path})

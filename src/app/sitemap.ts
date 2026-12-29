@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { blog, coverPath, postPath, posts } from "@/lib/blog";
 import { blogEs, coverPathEs, postPathEs, postsEs } from "@/lib/blog-es";
 import { blogMx, coverPathMx, postPathMx, postsMx } from "@/lib/blog-mx";
+import { blogNg, coverPathNg, postPathNg, postsNg } from "@/lib/blog-ng";
 import { blogPt, coverPathPt, postPathPt, postsPt } from "@/lib/blog-pt";
 import { aboutUrl } from "@/lib/schema";
 import { homeLanguages, homes, site } from "@/lib/site";
@@ -50,6 +51,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: site.url + postPathMx(post),
       lastModified: post.updated,
       images: [site.url + coverPathMx(post)],
+    })),
+    {
+      url: site.url + blogNg.path,
+      lastModified: postsNg.map((post) => post.updated).sort().at(-1),
+    },
+    ...postsNg.map((post) => ({
+      url: site.url + postPathNg(post),
+      lastModified: post.updated,
+      images: [site.url + coverPathNg(post)],
     })),
   ];
 }

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { StructuredData } from "@/components/json-ld";
 import { GlowCta } from "@/components/landing/glow-cta";
 import { blog as englishBlog, formatDate } from "@/lib/blog";
 import { localCoverPath, localPostPath, type LocalBlog, type LocalPost } from "@/lib/blog-local";
-import { breadcrumbs, organization, organizationRef } from "@/lib/schema";
+import { breadcrumbs, faqPage, organization, organizationRef } from "@/lib/schema";
 import { site } from "@/lib/site";
 import type { PostContent } from "./parts";
 import { PostCards } from "./post-cards";
@@ -51,7 +52,13 @@ export function localPostMetadata(blog: LocalBlog, post: LocalPost | undefined):
   };
 }
 
-export function LocalBlogIndex({ blog, posts }: { blog: LocalBlog; posts: readonly LocalPost[] }) {
+/** `faq` answers questions about Wapnex in that country, under the guides. `children` gives its sources. */
+export function LocalBlogIndex({ blog, posts, faq, children }: {
+  blog: LocalBlog;
+  posts: readonly LocalPost[];
+  faq?: { title: string; items: readonly { q: string; a: string }[] };
+  children?: ReactNode;
+}) {
   const url = site.url + blog.path;
   return (
     <div className="wrap">
@@ -64,6 +71,16 @@ export function LocalBlogIndex({ blog, posts }: { blog: LocalBlog; posts: readon
         </p>
       </header>
       <PostCards posts={posts} base={blog.path} locale={blog.lang} />
+      {faq && (
+        <div className="post-body">
+          <section aria-labelledby={blog.words.faq.id} className="post-faq">
+            <h2 id={blog.words.faq.id}>{faq.title}</h2>
+            {faq.items.map(({ q, a }) => <div key={q}><h3>{q}</h3><p>{a}</p></div>)}
+            {children}
+          </section>
+          <StructuredData data={{ "@context": "https://schema.org", ...faqPage(`${url}#${blog.words.faq.id}`, faq.items, blog.lang) }} />
+        </div>
+      )}
       <StructuredData data={{
         "@context": "https://schema.org",
         "@type": "Blog",

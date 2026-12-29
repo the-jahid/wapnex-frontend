@@ -4,6 +4,7 @@ import Link from "next/link";
 import { blog, coverPath, postPath, posts } from "@/lib/blog";
 import { blogEs } from "@/lib/blog-es";
 import { blogMx } from "@/lib/blog-mx";
+import { blogNg } from "@/lib/blog-ng";
 import { blogPt } from "@/lib/blog-pt";
 import { organization } from "@/lib/schema";
 import { site } from "@/lib/site";
@@ -29,6 +30,8 @@ export default function BlogPage() {
         <h1>{blog.title}</h1>
         <p className="intro">Every guide starts with the short answer. The steps, prices and sources follow.</p>
         <p className="post-crumbs blog-other-language">
+          <Link href={blogNg.path} hrefLang="en-NG">Guides for businesses in Nigeria</Link>
+          {" · "}
           <Link href={blogMx.path} hrefLang="es-MX">Guías en español para negocios en México</Link>
           {" · "}
           <Link href={blogEs.path} hrefLang="es-ES">Guías en español para negocios en España</Link>

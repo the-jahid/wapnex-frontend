@@ -120,3 +120,29 @@ The guides live under `/es-mx/blog`, with their own root layout (`src/app/es-mx/
 - **Laws:** diputados.gob.mx could not be opened during the research, so the articles were read on mley.mx and NOM-174 on the Secretaría de Economía's site. The consumer law does not cover non-commercial professional services, so the clinic guide does not cite it.
 
 To add a Mexican post, add it to `src/lib/blog-mx.ts`, write its text in `src/app/es-mx/blog/_posts`, list it in `_posts/index.ts`, and save a 1600 × 840 cover as `public/es-mx/blog/<slug>.jpg`. Keep the bottom 65 pixels of the cover empty: on a computer the short answer sits over them.
+
+## Guides for Nigeria
+
+Research from 29 December 2026. Phrases come from Google autocomplete with `gl=ng`, and the results and AI Overviews were read on Google with `gl=ng`. The guides are in Nigerian English: business questions typed in Pidgin, Hausa, Yoruba or Igbo got no suggestions. Each ends with its answer in Pidgin (`lang="pcm"`). No study we found ranks Nigerian industries by WhatsApp use, so these five are the ones with steady searches from owners.
+
+| Post | Main phrases | Angle |
+| --- | --- | --- |
+| [Food](https://wapnex.com/en-ng/blog/how-much-does-chowdeck-charge-vendors) | how much does chowdeck charge vendors, chowdeck commission rate | Chowdeck publishes its tiers, but few pages turn them into naira. With a calculator |
+| [Vendors](https://wapnex.com/en-ng/blog/how-to-know-fake-alert-whatsapp-vendors) | how to know fake alert (on opay, receipt), no refund policy in nigeria, message to customers to patronize | The AI collects receipts and never confirms payment. Many competing pages |
+| [Real estate](https://wapnex.com/en-ng/blog/agency-and-agreement-fees-in-lagos) | agency and agreement fees in lagos, lagos tenancy law 2026, real estate whatsapp message template | Written for agents. Other results are for tenants |
+| [Schools](https://wapnex.com/en-ng/blog/school-resumption-and-fees-reminder-messages) | second term resumption date 2027, school resumption message to parents, school fees reminder message to parents | Dates by state and messages on one page |
+| [Beauty](https://wapnex.com/en-ng/blog/makeup-artist-booking-policy-nigeria) | makeup artist booking policy template, how much do makeup artists charge in nigeria | Weak results, and what section 120 of the FCCPA says about deposits |
+
+The titles follow one pattern: the page heading starts with WhatsApp and the trade, and the Google title starts with the phrase people search and ends with the WhatsApp guide. Owners who saw the first titles took the guides to be about something other than WhatsApp.
+
+The index at `/en-ng/blog` also answers "free WhatsApp AI chatbot in Nigeria" (`faqsNg` in `src/lib/blog-ng.ts`). Google's AI Overview said that day that bots which handle Pidgin need a trial or a paid plan. The replies in Pidgin were checked in the code, not in a live chat. There is no `/en-ng` home page, so the menu leads to the English one.
+
+### Facts that go out of date
+
+- **Lagos tenancy bill:** passed on 4 December 2026 and not signed by 26 December. When it is signed, update `_posts/property.tsx`, `blog-ng.ts` and the first choice in `PackageCalculator`. The ban on caution and inspection fees rests on the housing adviser's words in May 2025.
+- **Resumption dates:** second term 2027. Change the table, title and messages for third term in April (Lagos: 3 May 2027), then each term. Most dates come from MySchoolHQ and NaijaSabi, not from the ministries.
+- **Chowdeck:** the 15%, 20% and 30% tiers and the 1% withdrawal fee, in `_posts/food.tsx` and `ChowdeckCalculator`. TechCabal's 10% to 30% was read in search results, not on its page.
+- **Chatbot prices:** DMly from ₦29,000 a month and Edubeta from ₦250,000, in `faqsNg`.
+- **Makeup prices:** Fresha's Lagos listings, and the studios' deposits on Beacon's page.
+
+To add a guide, add it to `src/lib/blog-ng.ts`, write its text in `src/app/en-ng/blog/_posts`, list it in `_posts/index.ts`, and save a 1600 × 840 cover as `public/en-ng/blog/<slug>.jpg`.
