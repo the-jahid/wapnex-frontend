@@ -15,9 +15,9 @@ export function InlineLogo() {
   );
 }
 
-export function Logo({ onClick, label = `${site.name} home` }: { onClick?: () => void; label?: string }) {
+export function Logo({ onClick, label = `${site.name} home`, href = "/" }: { onClick?: () => void; label?: string; href?: string }) {
   return (
-    <Link href="/#top" className="brand" aria-label={label} onClick={onClick}>
+    <Link href={`${href}#top`} className="brand" aria-label={label} onClick={onClick}>
       <LogoMark />
       {site.name}
     </Link>

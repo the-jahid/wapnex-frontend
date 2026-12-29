@@ -28,16 +28,15 @@
   padding: 0 16px;
   white-space: nowrap;
 }
-.actions .create, .actions .help { font-size: 14px; font-weight: 560; }
+.actions .create { font-size: 14px; font-weight: 560; }
 .create { background: var(--app-primary); color: var(--app-on-accent); }
 .create:hover { background: var(--app-primary-2); }
-.help, .search, .views, .card, .setup, .inbox, .empty {
+.search, .views, .card, .setup, .inbox, .empty {
   border: 1px solid var(--app-border);
   background: var(--app-surface);
   box-shadow: 0 2px 5px color-mix(in srgb, var(--app-shadow-soft) 50%, transparent);
 }
-.help svg { color: var(--app-brand); }
-.help:hover, .inbox:hover { border-color: var(--app-brand-border); color: var(--app-brand); }
+.inbox:hover { border-color: var(--app-brand-border); color: var(--app-brand); }
 
 .columns {
   display: grid;
@@ -183,7 +182,7 @@
 }
 @container directory (max-width: 660px) {
   .header { margin-bottom: 22px; }
-  .header p, .actions .help { display: none; }
+  .header p { display: none; }
   .actions .create { font-size: 13px; height: 39px; gap: 5px; padding: 0 12px; }
   .aside { grid-template-columns: minmax(0, 1fr); }
 }

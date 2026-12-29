@@ -1,7 +1,13 @@
 "use client";
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 
+const never = () => () => {};
+
+/**
+ * The squares are drawn in the browser only. In the page's HTML they were a third of its weight,
+ * hundreds of empty boxes for crawlers and phones to get through before the first word.
+ */
 export const BackgroundRippleEffect = ({
   rows = 8,
   cols = 27,
@@ -16,6 +22,9 @@ export const BackgroundRippleEffect = ({
     col: number;
   } | null>(null);
   const [rippleKey, setRippleKey] = useState(0);
+  const inBrowser = useSyncExternalStore(never, () => true, () => false);
+
+  if (!inBrowser) return null;
 
   return (
     <div

@@ -5,9 +5,13 @@ const samples = {
   en: ["Example of a customer asking Wapnex about opening hours", "Hi! Are you open today? 👋", "Yes! We’re open until 8 PM 😊", "9:41 AM", "Read"],
   "it-IT": ["Esempio di risposta sugli orari", "Ciao! Oggi siete aperti? 👋", "Sì, fino alle 20 😊", "09:41", "Letto"],
   "pt-BR": ["Exemplo de resposta sobre horários", "Oi! Vocês abrem hoje? 👋", "Sim, até as 20h 😊", "09:41", "Lida"],
+  "es-ES": ["Ejemplo de respuesta sobre el horario", "¡Hola! ¿Abrís hoy? 👋", "¡Sí! Hasta las 20:00 😊", "9:41", "Leído"],
+  "es-MX": ["Ejemplo de respuesta sobre el horario", "¡Hola! ¿Abren hoy? 👋", "¡Sí! Hasta las 8 pm 😊", "9:41 a. m.", "Leído"],
 };
 
-export function AssistantArt({ locale = "en" }: { locale?: keyof typeof samples }) {
+export type ArtLocale = keyof typeof samples;
+
+export function AssistantArt({ locale = "en" }: { locale?: ArtLocale }) {
   const [label, question, answer, time, read] = samples[locale];
   return (
     <figure className="assistant-art" aria-label={label}>

@@ -21,15 +21,18 @@ export default function PortugueseLayout({ children }: LayoutProps<"/pt-br">) {
             items={ptNav}
             barItems={ptNav}
             home="Página inicial do Wapnex"
+            homeHref={blogPt.home}
             login="Entrar"
             labels={ptStart}
             menu={["Abrir menu", "Fechar menu"]}
           />
-          <main id="main" className="blog">{children}</main>
+          {children}
           <SiteFooter
             items={ptNav}
             home="Página inicial do Wapnex"
+            homeHref={blogPt.home}
             label="Rodapé"
+            languages="Idiomas"
             top="Voltar ao topo"
             disclosure="O Wapnex é independente e não tem vínculo com a WhatsApp LLC nem com a Meta Platforms, Inc."
           />

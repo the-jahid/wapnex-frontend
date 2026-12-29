@@ -5,6 +5,7 @@ import { StructuredData } from "@/components/json-ld";
 import { GlowCta } from "@/components/landing/glow-cta";
 import { blog as englishBlog, formatDate } from "@/lib/blog";
 import { localCoverPath, localPostPath, type LocalBlog, type LocalPost } from "@/lib/blog-local";
+import { breadcrumbs, organization, organizationRef } from "@/lib/schema";
 import { site } from "@/lib/site";
 import type { PostContent } from "./parts";
 import { PostCards } from "./post-cards";
@@ -71,7 +72,7 @@ export function LocalBlogIndex({ blog, posts }: { blog: LocalBlog; posts: readon
         name: blog.title,
         description: blog.description,
         inLanguage: blog.lang,
-        publisher: { "@type": "Organization", "@id": `${site.url}/#organization`, name: site.name, url: site.url },
+        publisher: organization,
         blogPost: posts.map((post) => ({
           "@type": "BlogPosting",
           "@id": `${site.url}${localPostPath(blog, post)}#article`,
@@ -100,20 +101,13 @@ export function LocalPostPage({ blog, posts, post, content }: {
   const next = [1, 2, 3].map((step) => posts[(at + step) % posts.length]);
   const updated = formatDate(post.updated, blog.lang);
   const url = site.url + localPostPath(blog, post);
-  const publisher = {
-    "@type": "Organization",
-    "@id": `${site.url}/#organization`,
-    name: site.name,
-    url: site.url,
-    logo: { "@type": "ImageObject", url: `${site.url}/logo.png` },
-  };
 
   return (
     <>
       <article className="post">
         <header className="wrap blog-head">
           <nav aria-label={words.breadcrumb} className="post-crumbs">
-            <Link href="/">{site.name}</Link> / <Link href={blog.path}>{words.guides}</Link>
+            <Link href={blog.home}>{site.name}</Link> / <Link href={blog.path}>{words.guides}</Link>
           </nav>
           <h1>{post.title}</h1>
           <p className="post-meta">
@@ -183,22 +177,15 @@ export function LocalPostPage({ blog, posts, post, content }: {
             image: { "@type": "ImageObject", url: site.url + localCoverPath(blog, post), width: 1600, height: 840 },
             datePublished: post.published,
             dateModified: post.updated,
-            author: publisher,
-            publisher,
+            author: organization,
+            publisher: organizationRef,
             articleSection: post.category,
             keywords: post.keywords.join(", "),
             citation: sources.map((source) => source.url),
             inLanguage: blog.lang,
             isAccessibleForFree: true,
           },
-          {
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              { "@type": "ListItem", position: 1, name: site.name, item: site.url },
-              { "@type": "ListItem", position: 2, name: words.guides, item: site.url + blog.path },
-              { "@type": "ListItem", position: 3, name: post.title, item: url },
-            ],
-          },
+          breadcrumbs([site.name, site.url + blog.home], [words.guides, site.url + blog.path], [post.title, url]),
           // Only the answers written as plain text: one with a link in it has no text to give here.
           ...(plainFaqs.length ? [{
             "@type": "FAQPage",

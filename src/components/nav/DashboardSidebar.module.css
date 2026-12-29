@@ -75,7 +75,7 @@
 .footer { display: flex; flex-direction: column; gap: 8px; margin-top: auto; padding-top: 18px; }
 
 /* Support and account controls */
-.supportCard, .userCard {
+.userCard {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -89,12 +89,6 @@
   color: var(--app-text);
   text-decoration: none;
 }
-.supportCard { border-color: transparent; color: var(--app-nav); transition: background 0.18s ease, border-color 0.18s ease; }
-.supportCard:hover { background: var(--app-hover); border-color: var(--app-border-strong); }
-.supportCard:focus-visible { outline: 2px solid var(--app-primary-light); outline-offset: 2px; }
-.supportIcon { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 22px; height: 22px; color: var(--app-brand); }
-.supportTitle { font-size: 13.5px; font-weight: 500; white-space: nowrap; }
-button.supportCard { cursor: pointer; font: inherit; text-align: left; }
 
 .userCard { padding: 10px 8px; border-radius: 13px; }
 .userEmail { min-width: 0; overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
@@ -140,8 +134,6 @@ button.supportCard { cursor: pointer; font: inherit; text-align: left; }
 .topbarName { font-size: 19px; font-weight: 700; letter-spacing: -.045em; }
 .topbarActions { display: flex; align-items: center; gap: 8px; }
 .topbarStart { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.supportIconButton { border-color: var(--app-green-border); background: var(--app-primary); color: var(--app-on-accent); }
-.supportIconButton:hover { background: var(--app-primary-2); color: var(--app-on-accent); }
 
 .backdrop {
   position: fixed;

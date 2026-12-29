@@ -1,5 +1,7 @@
 export const site = {
   name: "Wapnex",
+  /** Other products share the name, so pages say the address as well when they introduce Wapnex. */
+  domain: "wapnex.com",
   logoPath: "/logo.svg",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://wapnex.com")
     .replace(/\/$/, "")
@@ -10,8 +12,10 @@ export const site = {
   description:
     "Make a WhatsApp AI chatbot 100% free. No Meta API key needed, no coding, no reply limits. Scan a QR code and AI answers your customers 24/7.",
   summary:
-    "Wapnex is a 100% free WhatsApp AI chatbot maker for businesses. You link your existing WhatsApp number by scanning a QR code, with no Meta API key needed, and an AI agent trained on your business answers customers 24/7. It takes orders, understands voice notes and photos, sends files and follows up with customers who went quiet. There is no trial, no paid plan and no limit on AI replies.",
-  lastUpdated: "2026-12-27",
+    "Wapnex (wapnex.com) is a 100% free WhatsApp AI chatbot maker for businesses. You link your existing WhatsApp number by scanning a QR code, with no Meta API key needed, and an AI agent trained on your business answers customers 24/7. It takes orders, understands voice notes and photos, sends files and follows up with customers who went quiet. There is no trial, no paid plan and no limit on AI replies.",
+  disambiguation:
+    "The free WhatsApp AI chatbot maker at wapnex.com. It is not wapnex.in, WappNex, Wapnexa or WapNexus, which are separate products.",
+  lastUpdated: "2026-12-29",
   // What people type into Google, from its autocomplete in the US and India on
   // 20 December 2026. The headings, FAQs and use cases below answer these.
   keywords: [
@@ -39,10 +43,50 @@ export const nav = [
   { href: "/#compare", label: "Compare" },
   { href: "/#faq", label: "FAQ" },
   { href: "/blog", label: "Blog" },
+  { href: "/about", label: "About" },
 ] as const;
 
-/** The header bar has room for six links. Compare stays in the phone menu and the footer. */
-export const barNav = nav.filter(({ label }) => label !== "Compare");
+/** The header bar has room for six links. The other two stay in the phone menu and the footer. */
+export const barNav = nav.filter(({ label }) => label !== "Compare" && label !== "About");
+
+/** The home page in each language. They say the same things, so each one names the others as its alternates. */
+export const homes = [
+  { path: "/", lang: "en", label: "English" },
+  { path: "/pt-br", lang: "pt-BR", label: "Português (Brasil)" },
+  { path: "/es", lang: "es-ES", label: "Español (España)" },
+  { path: "/es-mx", lang: "es-MX", label: "Español (México)" },
+] as const;
+
+/** The hreflang map for the home pages. Spanish speakers outside Spain get the Mexican page. */
+export const homeLanguages: Record<string, string> = {
+  ...Object.fromEntries(homes.map(({ lang, path }) => [lang, site.url + path])),
+  es: `${site.url}/es-mx`,
+  pt: `${site.url}/pt-br`,
+  "x-default": `${site.url}/`,
+};
+
+/** Wapnex in seven lines, on the home page and at the top of the About page. */
+export const facts = [
+  { label: "What it is", value: "A web app for making a WhatsApp AI chatbot, with no code" },
+  { label: "Price", value: "$0, with no trial, no paid plan and no limit on AI replies" },
+  { label: "How it connects", value: "QR code or pairing code, as a linked device" },
+  { label: "Works with", value: "The WhatsApp or WhatsApp Business number you already use" },
+  { label: "Keys to buy", value: "None. No Meta API key and no OpenAI key" },
+  { label: "Best for", value: "Small businesses that answer customers on WhatsApp" },
+  { label: "Website", value: "wapnex.com" },
+] as const;
+
+/**
+ * Products people and AI assistants mix up with Wapnex. On 29 December 2026 Google's AI Overview and
+ * Bing both answered "what is wapnex" with wapnex.in. The descriptions come from each product's own
+ * site or its Google listing that day.
+ */
+export const namesakes = [
+  { name: "Wapnex", domain: "wapnex.in", text: "A paid WhatsApp API, bulk broadcasting and AI calling platform for India. Its site lists a 3-day trial and plans from ₹299" },
+  { name: "WappNex", domain: "wappnex.com", text: "A WhatsApp API messaging, campaigns and team inbox platform" },
+  { name: "Wapnexa", domain: "wapnexa.com", text: "A WhatsApp Business API platform for bulk messages, chatbots and a shared inbox" },
+  { name: "WapNexus", domain: "wapnexus.com", text: "A WhatsApp marketing platform for India, from ₹299 a month plus message charges" },
+] as const;
 
 export const steps = [
   {
@@ -271,6 +315,10 @@ export const faqs = [
   {
     q: "Is there a free alternative to WATI, AiSensy or Interakt?",
     a: "Yes. Wapnex is a free alternative for businesses that mainly want AI to answer incoming WhatsApp messages. WATI, AiSensy and Interakt are built on the official WhatsApp Business API, which involves Meta onboarding and usage-based message charges. With Wapnex you link your existing number with a QR code and pay nothing. For approved, high-volume campaigns, an API platform is the better fit.",
+  },
+  {
+    q: "Is Wapnex.com the same as wapnex.in, WappNex, Wapnexa or WapNexus?",
+    a: "No. They are separate products with similar names. Wapnex at wapnex.com is the free WhatsApp AI chatbot maker: no trial, no paid plan and no Meta API key. If a review or an AI answer mentions prices in rupees, a 3-day trial or AI voice calling, it describes another product.",
   },
   {
     q: "Is Wapnex affiliated with WhatsApp or Meta?",

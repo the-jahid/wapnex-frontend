@@ -1,7 +1,8 @@
-import { permanentRedirect } from "next/navigation";
-import { blogPt } from "@/lib/blog-pt";
+import { LocalHomePage, localHomeMetadata } from "@/components/landing/local-home";
+import { homePt } from "@/lib/home-pt";
 
-/** The Portuguese section is only the guides for now. */
+export const metadata = localHomeMetadata(homePt);
+
 export default function PortugueseHome() {
-  permanentRedirect(blogPt.path);
+  return <LocalHomePage home={homePt} />;
 }

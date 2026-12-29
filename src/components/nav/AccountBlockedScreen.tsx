@@ -10,7 +10,7 @@ import {
 } from "@/lib/accountBlocked";
 
 import styles from "./AccountBlockedScreen.module.css";
-import { WhatsAppGlyph } from "./supportWhatsApp";
+import { WhatsAppGlyph } from "./WhatsAppGlyph";
 
 const SUPPORT_URL = "https://wa.me/8801701750469";
 

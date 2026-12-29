@@ -114,7 +114,7 @@ h1 > span { color: #009666; }
   color: #52635d;
   letter-spacing: -.014em;
 }
-.hero-actions { display: flex; align-items: center; gap: 15px; margin-top: 32px; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 15px; margin-top: 32px; }
 .assistant-art {
   position: relative;
   width: 103%;

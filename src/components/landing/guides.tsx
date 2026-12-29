@@ -10,23 +10,45 @@ const otherLanguages = [blogMx, blogEs, blogPt];
 /** Links every post and every blog from the home page, where search engines, AI crawlers and visitors start. */
 export function Guides() {
   return (
-    <section id="guides" aria-labelledby="guides-title" className="section wrap guides">
+    <GuideList
+      eyebrow="Blog"
+      title="WhatsApp AI guides"
+      intro="Short answers first, then the steps, prices and sources."
+      all={{ href: blog.path, label: "All guides" }}
+      items={posts.map((post) => ({ href: postPath(post), title: post.title, description: post.description }))}
+    >
+      <nav aria-label="Guides in other languages" className="guides-languages">
+        {otherLanguages.map(({ path, lang, title }) => (
+          <Link key={path} href={path} hrefLang={lang} lang={lang}>{title}</Link>
+        ))}
+      </nav>
+    </GuideList>
+  );
+}
+
+export function GuideList({ id = "guides", eyebrow, title, intro, all, items, children }: {
+  id?: string;
+  eyebrow: string;
+  title: string;
+  intro: string;
+  all: { href: string; label: string };
+  items: readonly { href: string; title: string; description: string }[];
+  children?: React.ReactNode;
+}) {
+  return (
+    <section id={id} aria-labelledby={`${id}-title`} className="section wrap guides">
       <div>
-        <p className="eyebrow">Blog</p>
-        <h2 id="guides-title">WhatsApp AI guides</h2>
-        <p className="intro">Short answers first, then the steps, prices and sources.</p>
-        <Link href={blog.path} className="guides-all">All guides <ArrowRight size={18} aria-hidden="true" /></Link>
-        <nav aria-label="Guides in other languages" className="guides-languages">
-          {otherLanguages.map(({ path, lang, title }) => (
-            <Link key={path} href={path} hrefLang={lang} lang={lang}>{title}</Link>
-          ))}
-        </nav>
+        <p className="eyebrow">{eyebrow}</p>
+        <h2 id={`${id}-title`}>{title}</h2>
+        <p className="intro">{intro}</p>
+        <Link href={all.href} className="guides-all">{all.label} <ArrowRight size={18} aria-hidden="true" /></Link>
+        {children}
       </div>
       <ul>
-        {posts.map((post) => (
-          <li key={post.slug}>
-            <h3><Link href={postPath(post)}>{post.title}</Link></h3>
-            <p>{post.description}</p>
+        {items.map(({ href, title, description }) => (
+          <li key={href}>
+            <h3><Link href={href}>{title}</Link></h3>
+            <p>{description}</p>
           </li>
         ))}
       </ul>

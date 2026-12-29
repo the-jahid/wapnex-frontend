@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { StructuredData } from "@/components/json-ld";
 import { GlowCta } from "@/components/landing/glow-cta";
 import { blog, coverPath, findPost, formatDate, postPath, posts } from "@/lib/blog";
+import { breadcrumbs, homeUrl, organization, organizationRef } from "@/lib/schema";
 import { site } from "@/lib/site";
 import { PostCards } from "../_parts/post-cards";
 import { contents } from "../_posts";
@@ -51,13 +52,6 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   const at = posts.indexOf(post);
   const next = [1, 2, 3].map((step) => posts[(at + step) % posts.length]);
   const url = site.url + postPath(post);
-  const publisher = {
-    "@type": "Organization",
-    "@id": `${site.url}/#organization`,
-    name: site.name,
-    url: site.url,
-    logo: { "@type": "ImageObject", url: `${site.url}/logo.png` },
-  };
 
   return (
     <>
@@ -134,21 +128,14 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
             image: { "@type": "ImageObject", url: site.url + coverPath(post), width: 1600, height: 840 },
             datePublished: post.published,
             dateModified: post.updated,
-            author: publisher,
-            publisher,
+            author: organization,
+            publisher: organizationRef,
             articleSection: post.category,
             citation: sources.map((source) => source.url),
             inLanguage: "en",
             isAccessibleForFree: true,
           },
-          {
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              { "@type": "ListItem", position: 1, name: site.name, item: site.url },
-              { "@type": "ListItem", position: 2, name: "Blog", item: site.url + blog.path },
-              { "@type": "ListItem", position: 3, name: post.title, item: url },
-            ],
-          },
+          breadcrumbs([site.name, homeUrl], ["Blog", site.url + blog.path], [post.title, url]),
           // Only the answers written as plain text: one with a link in it has no text to give here.
           ...(plainFaqs.length ? [{
             "@type": "FAQPage",

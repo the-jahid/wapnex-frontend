@@ -23,7 +23,6 @@ import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { clerkAppearance } from "@/components/theme/clerkAppearance";
 import { navGroups, navItems, type NavIconName } from "@/components/nav/navItems";
-import { SUPPORT_WHATSAPP_URL, WhatsAppGlyph } from "@/components/nav/supportWhatsApp";
 import { useNewOrders } from "@/components/nav/useNewOrders";
 import { LanguageSwitch } from "@/components/translate/AutoTranslate";
 import styles from "./DashboardSidebar.module.css";
@@ -87,15 +86,6 @@ export function DashboardSidebar({ activeLabel, badges, stackBelow }: DashboardS
           </Link>
         </span>
         <span className={styles.topbarActions}>
-          <a
-            aria-label="Need help? Chat with support on WhatsApp"
-            className={`${styles.iconButton} ${styles.supportIconButton}`}
-            href={SUPPORT_WHATSAPP_URL}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            <WhatsAppGlyph size={18} />
-          </a>
           <button
             aria-controls="dashboard-drawer"
             aria-expanded={drawerOpen}
@@ -322,15 +312,6 @@ function SidebarBody({
       </nav>
 
       <div className={styles.footer}>
-        <a
-          className={styles.supportCard}
-          href={SUPPORT_WHATSAPP_URL}
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          <span className={styles.supportIcon}><WhatsAppGlyph size={19} /></span>
-          <span className={styles.supportTitle}>WhatsApp support</span>
-        </a>
         <div className={styles.userCard}>
           <UserButton appearance={clerkAppearance(resolvedTheme)} />
           <span className={`${styles.userEmail} notranslate`}>

@@ -5,6 +5,7 @@ import { blog, coverPath, postPath, posts } from "@/lib/blog";
 import { blogEs } from "@/lib/blog-es";
 import { blogMx } from "@/lib/blog-mx";
 import { blogPt } from "@/lib/blog-pt";
+import { organization } from "@/lib/schema";
 import { site } from "@/lib/site";
 import { PostCards } from "./_parts/post-cards";
 
@@ -44,7 +45,7 @@ export default function BlogPage() {
         name: blog.title,
         description: blog.description,
         inLanguage: "en",
-        publisher: { "@type": "Organization", "@id": `${site.url}/#organization`, name: site.name, url: site.url },
+        publisher: organization,
         blogPost: posts.map((post) => ({
           "@type": "BlogPosting",
           "@id": `${site.url}${postPath(post)}#article`,

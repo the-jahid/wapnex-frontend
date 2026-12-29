@@ -19,10 +19,11 @@ const menuId = "landing-menu";
 type NavLink = { href: string; label: string };
 
 /** Pages in another language pass their own links and words; the rest get the English ones. */
-export function LandingHeader({ items = nav, barItems = barNav, home, login, labels, menu }: {
+export function LandingHeader({ items = nav, barItems = barNav, home, homeHref, login, labels, menu }: {
   items?: readonly NavLink[];
   barItems?: readonly NavLink[];
   home?: string;
+  homeHref?: string;
   login?: string;
   labels?: StartLabels;
   menu?: readonly [string, string];
@@ -54,13 +55,13 @@ export function LandingHeader({ items = nav, barItems = barNav, home, login, lab
     <header ref={header} className="landing-header">
       <Navbar>
         <NavBody>
-          <Logo label={home} />
+          <Logo label={home} href={homeHref} />
           <NavItems items={barItems} />
           <div className="account-actions"><AccountActions login={login} labels={labels} /></div>
         </NavBody>
         <MobileNav>
           <MobileNavHeader>
-            <Logo label={home} onClick={() => setOpen(false)} />
+            <Logo label={home} href={homeHref} onClick={() => setOpen(false)} />
             <div className="account-actions"><AccountActions login={login} labels={labels} /></div>
             <MobileNavToggle isOpen={open} controls={menuId} onClick={() => setOpen(!open)} labels={menu} />
           </MobileNavHeader>

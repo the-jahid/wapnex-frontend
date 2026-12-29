@@ -45,6 +45,7 @@
 }
 .post-body .post-answer h2 { font: 700 13px/1.4 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: #86f8bd; }
 .post-answer p { margin-top: 12px; font-size: 19px; line-height: 1.66; }
+.about-body .post-answer { margin-top: 38px; }
 .post-jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
 .post-jump a { padding: 7px 14px; border-radius: 30px; background: #eef8f3; color: #00694b; font-size: 14px; font-weight: 600; line-height: 1.5; }
 .post-jump a:hover { background: var(--mint); text-decoration: underline; text-underline-offset: 3px; }

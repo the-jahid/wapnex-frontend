@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { DashboardSidebar } from "@/components/nav/DashboardSidebar";
-import { WhatsAppGlyph } from "@/components/nav/supportWhatsApp";
+import { WhatsAppGlyph } from "@/components/nav/WhatsAppGlyph";
 import { getChatConversation, type ApiChatConversation } from "@/lib/chatConversations";
 import {
   getFollowUps,

@@ -55,15 +55,19 @@ const art: Partial<Record<IconName, ReactNode>> = {
   ),
 };
 
-export function Features() {
+export type Feature = { icon: IconName; title: string; text: string };
+
+/** Pages in another language pass their own features, without the pictures: those have English words in them. */
+export function Features({ items }: { items?: readonly Feature[] }) {
+  const pictures: typeof art = items ? {} : art;
   return (
     <BentoGrid className="bento grid-cols-1 gap-4 sm:grid-cols-2 md:auto-rows-auto md:grid-cols-2 lg:grid-cols-4">
-      {features.map((feature) => (
+      {(items ?? features).map((feature) => (
         <BentoGridItem
           key={feature.title}
-          className={art[feature.icon] ? "bento-card sm:col-span-2" : "bento-card"}
-          header={art[feature.icon] && <div className="bento-art" aria-hidden="true">{art[feature.icon]}</div>}
-          icon={!art[feature.icon] && <span className="bento-icon"><Icon name={feature.icon} className="size-6" /></span>}
+          className={pictures[feature.icon] ? "bento-card sm:col-span-2" : "bento-card"}
+          header={pictures[feature.icon] && <div className="bento-art" aria-hidden="true">{pictures[feature.icon]}</div>}
+          icon={!pictures[feature.icon] && <span className="bento-icon"><Icon name={feature.icon} className="size-6" /></span>}
           title={<h3>{feature.title}</h3>}
           description={<p>{feature.text}</p>}
         >

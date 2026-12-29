@@ -10,6 +10,7 @@ export const esStart: StartLabels = { full: "Crear mi chatbot gratis", compact: 
  * searches people make in Spain, with Spanish prices and rules.
  */
 export const blogEs: LocalBlog = {
+  home: "/es",
   path: "/es/blog",
   lang: "es-ES",
   ogLocale: "es_ES",
@@ -182,9 +183,9 @@ export function findPostEs(slug: string) {
 }
 
 export const esNav = [
-  { href: "/#how-it-works", label: "Cómo funciona" },
-  { href: "/#features", label: "Funciones" },
-  { href: "/#pricing", label: "Precio" },
-  { href: "/#faq", label: "Preguntas" },
+  { href: "/es#como-funciona", label: "Cómo funciona" },
+  { href: "/es#funciones", label: "Funciones" },
+  { href: "/es#precio", label: "Precio" },
+  { href: "/es#preguntas", label: "Preguntas" },
   { href: blogEs.path, label: "Guías" },
 ] as const;

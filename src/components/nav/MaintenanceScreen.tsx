@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { listPhoneNumbers } from "@/lib/phoneNumbers";
 
 import styles from "./AccountBlockedScreen.module.css";
-import { WhatsAppGlyph } from "./supportWhatsApp";
+import { WhatsAppGlyph } from "./WhatsAppGlyph";
 
 // While true, every dashboard page sits behind this notice: nobody can scan a
 // QR code, link a number or switch an agent back on. The server keeps every

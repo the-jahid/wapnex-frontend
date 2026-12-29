@@ -107,7 +107,7 @@ Research from 27 December 2026. Phrases come from Google autocomplete with `hl=e
 | [Belleza](https://wapnex.com/es-mx/blog/mensajes-y-politicas-para-citas-de-unas) | mensaje para confirmar cita de uñas, políticas de citas de uñas, anticipo para agendar cita, app para agendar citas de uñas gratis | What NOM-174 says about deposits |
 | [Talleres](https://wapnex.com/es-mx/blog/cotizacion-taller-mecanico-whatsapp) | formato de cotización taller mecánico, cotización taller mecánico ejemplos, garantía taller mecánico, app para taller mecánico gratis | A quote to copy that covers what the consumer law asks for |
 
-The guides live under `/es-mx/blog`, with their own root layout (`src/app/es-mx/layout.tsx`) so the page says `lang="es-MX"`. They are not translations of the guides for Spain, so they have no hreflang alternates. The index also answers five searches about the product itself. Those answers are `faqsMx` in `src/lib/blog-mx.ts`, and `llms.txt` prints them too. Wapzora's Spanish posts already cover restaurant chatbots, real estate, accountants, lawyers and clothing stores for Mexico, so these stay off those searches.
+The guides live under `/es-mx/blog`, with their own root layout (`src/app/es-mx/layout.tsx`) so the page says `lang="es-MX"`. They are not translations of the guides for Spain, so they have no hreflang alternates. The Mexican home page answers five more searches about the product itself. Those answers are `faqsMx` in `src/lib/blog-mx.ts`, and `llms.txt` prints them too. Wapzora's Spanish posts already cover restaurant chatbots, real estate, accountants, lawyers and clothing stores for Mexico, so these stay off those searches.
 
 ### Facts that go out of date
 

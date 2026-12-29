@@ -89,7 +89,7 @@ export function useIsPhone() {
   return useSyncExternalStore(subscribePhoneQuery, isPhoneScreen, () => false);
 }
 
-// normalizePhone turns what people type ("+880 1639-726992", "8801639726992")
+// normalizePhone turns what people type ("+44 7700 900123", "447700900123")
 // into E.164, or explains what is missing. A leading 0 is a local number, which
 // WhatsApp can't resolve without the country code. It waits for libphonenumber,
 // which a form has normally fetched long before it is submitted.
@@ -100,7 +100,7 @@ export async function normalizePhone(value: string): Promise<{ phone: string } |
   if (!/^\d+$/.test(digits)) return { error: "Use digits only, starting with your country code." };
   if (digits.startsWith("0")) return { error: "Add your country code first, for example +880 or +1." };
   if (digits.length < 7 || digits.length > 15) return { error: "That number looks too short or too long." };
-  // A local 0 kept after the country code (+880 01639…) is a different number,
+  // A local 0 kept after the country code (+44 07700…) is a different number,
   // and WhatsApp gives out a code for it that no phone can use. This only ever
   // corrects: it calls some working numbers invalid, so those go through as typed.
   const lib = await loadPhoneNumberLib();

@@ -21,15 +21,18 @@ export default function SpanishLayout({ children }: LayoutProps<"/es">) {
             items={esNav}
             barItems={esNav}
             home="Página de inicio de Wapnex"
+            homeHref={blogEs.home}
             login="Entrar"
             labels={esStart}
             menu={["Abrir menú", "Cerrar menú"]}
           />
-          <main id="main" className="blog">{children}</main>
+          {children}
           <SiteFooter
             items={esNav}
             home="Página de inicio de Wapnex"
+            homeHref={blogEs.home}
             label="Pie de página"
+            languages="Idiomas"
             top="Volver arriba"
             disclosure="Wapnex es independiente y no está afiliado a WhatsApp LLC ni a Meta Platforms, Inc."
           />

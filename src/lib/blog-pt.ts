@@ -10,6 +10,7 @@ export const ptStart: StartLabels = { full: "Criar meu chatbot grátis", compact
  * hreflang alternates: each answers searches people make in Brazil.
  */
 export const blogPt: LocalBlog = {
+  home: "/pt-br",
   path: "/pt-br/blog",
   lang: "pt-BR",
   ogLocale: "pt_BR",
@@ -166,9 +167,9 @@ export function findPostPt(slug: string) {
 }
 
 export const ptNav = [
-  { href: "/#how-it-works", label: "Como funciona" },
-  { href: "/#features", label: "Recursos" },
-  { href: "/#pricing", label: "Preço" },
-  { href: "/#faq", label: "Perguntas" },
+  { href: "/pt-br#como-funciona", label: "Como funciona" },
+  { href: "/pt-br#recursos", label: "Recursos" },
+  { href: "/pt-br#preco", label: "Preço" },
+  { href: "/pt-br#perguntas", label: "Perguntas" },
   { href: blogPt.path, label: "Guias" },
 ] as const;

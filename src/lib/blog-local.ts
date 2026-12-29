@@ -18,6 +18,8 @@ export type LocalPost = {
 
 /** A blog in another language: its address, and the words its pages put around the guides. */
 export type LocalBlog = {
+  /** The home page in the same language. */
+  home: string;
   path: string;
   lang: string;
   ogLocale: string;

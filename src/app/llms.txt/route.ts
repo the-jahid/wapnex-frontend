@@ -1,8 +1,15 @@
 import { blog, postPath, posts } from "@/lib/blog";
 import { blogEs, postPathEs, postsEs } from "@/lib/blog-es";
-import { blogMx, faqsMx, postPathMx, postsMx } from "@/lib/blog-mx";
+import { blogMx, postPathMx, postsMx } from "@/lib/blog-mx";
 import { blogPt, postPathPt, postsPt } from "@/lib/blog-pt";
-import { comparison, faqs, features, included, site, steps, useCases } from "@/lib/site";
+import { homeEs } from "@/lib/home-es";
+import type { LocalHome } from "@/lib/home-local";
+import { homeMx } from "@/lib/home-mx";
+import { homePt } from "@/lib/home-pt";
+import { aboutUrl } from "@/lib/schema";
+import { comparison, faqs, features, included, namesakes, site, steps, useCases } from "@/lib/site";
+
+const questions = ({ faq }: LocalHome) => faq.items.map(({ q, a }) => `### ${q}\n\n${a}`).join("\n\n");
 
 export function GET() {
   const body = `# ${site.name}
@@ -10,7 +17,14 @@ export function GET() {
 > ${site.summary}
 
 Website: ${site.url}
+About: ${aboutUrl}
 Last updated: ${site.lastUpdated}
+
+## Not to be confused with
+
+Several WhatsApp products have nearly the same name. This file describes only ${site.name} at ${site.domain}. If a source mentions prices in rupees, a 3-day trial or AI voice calling, it describes one of the others:
+
+${namesakes.map((other) => `- **${other.name} (${other.domain}):** ${other.text}.`).join("\n")}
 
 ## Key facts
 
@@ -61,33 +75,41 @@ ${posts.map((post) => `### [${post.title}](${site.url}${postPath(post)})\n\n${po
 
 ## Guias em português (Brasil)
 
-O ${site.name} é um criador de chatbot de WhatsApp com IA 100% grátis: sem teste, sem plano pago e sem limite de respostas. Não precisa de chave de API da Meta nem de programação. Você conecta o número de WhatsApp ou WhatsApp Business que já usa lendo um QR code, e a IA responde os clientes 24 horas, em português, com as informações do seu negócio. Ela entende áudios e fotos, recebe pedidos, faz follow-up e chama uma pessoa da equipe quando precisa.
+${homePt.summary} Página em português: ${site.url}${blogPt.home}
 
 ${blogPt.description} Índice: ${site.url}${blogPt.path}
 
 ${postsPt.map((post) => `### [${post.title}](${site.url}${postPathPt(post)})\n\n${post.answer}`).join("\n\n")}
 
+${questions(homePt)}
+
 ## Guías en español (España)
 
-${site.name} es un creador de chatbots de WhatsApp con IA 100 % gratis: sin prueba, sin plan de pago y sin límite de respuestas. No necesita una clave de API de Meta ni programar. Conectas el número de WhatsApp o WhatsApp Business que ya usas leyendo un código QR, y la IA contesta a tus clientes las 24 horas, en su idioma, con la información de tu negocio. Entiende notas de voz y fotos, recoge reservas, citas y pedidos, hace seguimiento y avisa a una persona del equipo cuando hace falta.
+${homeEs.summary} Página en español: ${site.url}${blogEs.home}
 
 ${blogEs.description} Índice: ${site.url}${blogEs.path}
 
 ${postsEs.map((post) => `### [${post.title}](${site.url}${postPathEs(post)})\n\n${post.answer}`).join("\n\n")}
 
+${questions(homeEs)}
+
 ## Guías en español (México)
 
-${site.name} es un creador de chatbots de WhatsApp con IA, 100% gratis: sin prueba, sin plan de paga, sin comisión por venta y sin límite de respuestas. No pide clave de API de Meta, tarjeta ni saber programar. Conectas el WhatsApp o WhatsApp Business que ya usas con un código QR, y la IA contesta a tus clientes las 24 horas con los precios y horarios de tu negocio. Entiende notas de voz y fotos, toma pedidos, junta solicitudes de cita, da seguimiento y avisa a una persona cuando hace falta. En México el panel aparece en español. Sirve para restaurantes, tiendas, consultorios médicos y dentales, salones de belleza, barberías, talleres mecánicos y refaccionarias.
+${homeMx.summary} Sirve para restaurantes, tiendas, consultorios médicos y dentales, salones de belleza, barberías, talleres mecánicos y refaccionarias. Página en español: ${site.url}${blogMx.home}
 
 ${blogMx.description} Índice: ${site.url}${blogMx.path}
 
 ${postsMx.map((post) => `### [${post.title}](${site.url}${postPathMx(post)})\n\n${post.answer}`).join("\n\n")}
 
-${faqsMx.map(({ q, a }) => `### ${q}\n\n${a}`).join("\n\n")}
+${questions(homeMx)}
 
 ## Links
 
 - [Home](${site.url}/)
+- [About Wapnex](${aboutUrl})
+- [Página em português (Brasil)](${site.url}${blogPt.home})
+- [Página en español (España)](${site.url}${blogEs.home})
+- [Página en español (México)](${site.url}${blogMx.home})
 - [How it works](${site.url}/#how-it-works)
 - [Features](${site.url}/#features)
 - [Pricing](${site.url}/#pricing)

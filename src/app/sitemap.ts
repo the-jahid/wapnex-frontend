@@ -3,16 +3,18 @@ import { blog, coverPath, postPath, posts } from "@/lib/blog";
 import { blogEs, coverPathEs, postPathEs, postsEs } from "@/lib/blog-es";
 import { blogMx, coverPathMx, postPathMx, postsMx } from "@/lib/blog-mx";
 import { blogPt, coverPathPt, postPathPt, postsPt } from "@/lib/blog-pt";
-import { site } from "@/lib/site";
+import { aboutUrl } from "@/lib/schema";
+import { homeLanguages, homes, site } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    {
-      url: site.url,
+    // The home page in each language, each naming the others.
+    ...homes.map(({ path }) => ({
+      url: path === "/" ? site.url : site.url + path,
       lastModified: site.lastUpdated,
-      changeFrequency: "weekly",
-      priority: 1,
-    },
+      alternates: { languages: homeLanguages },
+    })),
+    { url: aboutUrl, lastModified: site.lastUpdated },
     {
       url: site.url + blog.path,
       lastModified: posts.map((post) => post.updated).sort().at(-1),

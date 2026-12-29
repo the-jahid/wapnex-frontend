@@ -19,7 +19,6 @@ import {
   Wrench,
 } from "lucide-react";
 import ConversationPager, { pageOf } from "@/components/conversations/ConversationPager";
-import { SUPPORT_WHATSAPP_URL, WhatsAppGlyph } from "@/components/nav/supportWhatsApp";
 import { PaneListSkeleton } from "@/components/ui/Skeleton";
 import type { ApiChatAgent } from "@/lib/chatAgents";
 import type { ApiPhoneNumber } from "@/lib/phoneNumbers";
@@ -140,9 +139,6 @@ export default function AgentDirectory({ agents, numbers, loading, onCreate, onD
           <p>Manage the AI agents that reply to your WhatsApp customers.</p>
         </div>
         <div className={styles.actions}>
-          <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={styles.help}>
-            <WhatsAppGlyph size={17} /> Need help?
-          </a>
           <button aria-label="New chat agent" className={styles.create} onClick={onCreate}>
             <Plus size={18} /> Create agent
           </button>

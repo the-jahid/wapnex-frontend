@@ -22,15 +22,18 @@ export default function MexicanLayout({ children }: LayoutProps<"/es-mx">) {
             items={mxNav}
             barItems={mxNav}
             home="Página de inicio de Wapnex"
+            homeHref={blogMx.home}
             login="Entrar"
             labels={mxStart}
             menu={["Abrir menú", "Cerrar menú"]}
           />
-          <main id="main" className="blog">{children}</main>
+          {children}
           <SiteFooter
             items={mxNav}
             home="Página de inicio de Wapnex"
+            homeHref={blogMx.home}
             label="Pie de página"
+            languages="Idiomas"
             top="Volver arriba"
             disclosure="Wapnex es independiente y no está afiliado a WhatsApp LLC ni a Meta Platforms, Inc."
           />

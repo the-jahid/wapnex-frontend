@@ -10,6 +10,7 @@ export const mxStart: StartLabels = { full: "Crear mi chatbot gratis", compact: 
  * alternates: each answers searches people make in Mexico, with Mexican prices and rules.
  */
 export const blogMx: LocalBlog = {
+  home: "/es-mx",
   path: "/es-mx/blog",
   lang: "es-MX",
   ogLocale: "es_MX",
@@ -215,9 +216,9 @@ export function findPostMx(slug: string) {
 }
 
 export const mxNav = [
-  { href: "/#how-it-works", label: "Cómo funciona" },
-  { href: "/#features", label: "Funciones" },
-  { href: "/#pricing", label: "Precio" },
-  { href: "/#faq", label: "Preguntas" },
+  { href: "/es-mx#como-funciona", label: "Cómo funciona" },
+  { href: "/es-mx#funciones", label: "Funciones" },
+  { href: "/es-mx#precio", label: "Precio" },
+  { href: "/es-mx#preguntas", label: "Preguntas" },
   { href: blogMx.path, label: "Guías" },
 ] as const;
