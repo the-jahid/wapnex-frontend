@@ -1,6 +1,6 @@
 # Blog keywords
 
-Research from 20, 21 and 26 December 2026. Phrases come from Google autocomplete in the US and India, and for the 26 December posts also the UK, the UAE and Nigeria. The topics were then checked against web results and official pages. No search volumes, difficulty scores or Search Console data for wapnex.com were available, so treat the phrases as targets to test.
+Research from 20, 21, 26 and 31 December 2026. Phrases come from Google autocomplete in the US and India, and for the 26 December posts also the UK, the UAE and Nigeria (31 December: the US, India, the UK and the UAE). The topics were then checked against web results and official pages. No search volumes, difficulty scores or Search Console data for wapnex.com were available, so treat the phrases as targets to test.
 
 | Post | Main phrases | Why this topic |
 | --- | --- | --- |
@@ -19,6 +19,11 @@ Research from 20, 21 and 26 December 2026. Phrases come from Google autocomplete
 | [Automate messages](https://wapnex.com/blog/automate-whatsapp-business-messages-free) | how to automate whatsapp business messages for free, whatsapp business automation free, free whatsapp automation tool, whatsapp automation without api | The app’s own tools send fixed texts, and the AI is the next step |
 | [Lead generation](https://wapnex.com/blog/whatsapp-lead-generation-ai) | whatsapp lead generation, whatsapp chatbot for lead generation, whatsapp lead qualification, how to get genuine leads from whatsapp advertising | Owners who pay for ads lose money on every chat nobody answers, and the calculator shows how much |
 | [Tradesmen](https://wapnex.com/blog/ai-receptionist-for-tradesmen) | ai receptionist for tradesmen, ai receptionist for plumbers, ai for electricians, free ai receptionist uk | Results are phone answering services from £29 a month. WhatsApp with photos is free |
+| [Meta agent pricing](https://wapnex.com/blog/meta-business-agent-pricing) | meta business agent pricing, is meta business agent free, meta business agent whatsapp pricing, meta one whatsapp business price | Meta One went on sale in September 2026 without saying how many replies a plan includes |
+| [Appointments](https://wapnex.com/blog/whatsapp-appointment-booking) | whatsapp appointment booking, whatsapp appointment booking free, whatsapp booking system free, whatsapp appointment scheduling with google calendar | Results are paid tools and n8n templates. An AI request plus Google’s free booking page costs nothing |
+| [Salons](https://wapnex.com/blog/ai-receptionist-for-salons) | ai receptionist for salons, ai receptionist for hair salon, ai receptionist for nail salon, ai receptionist for spa, ai for salons | Results are paid, mostly for phone calls. The patch test questions are the part others leave out |
+| [Multiple users](https://wapnex.com/blog/whatsapp-business-multiple-users) | whatsapp business multiple users, whatsapp business multiple users same number, can two people use the same whatsapp business account, whatsapp multi agent free | Owners who share a number have too many messages, which is when AI helps |
+| [n8n](https://wapnex.com/blog/n8n-whatsapp-ai-agent) | n8n whatsapp ai agent, n8n whatsapp chatbot free, n8n whatsapp cost, n8n whatsapp without api, how to create whatsapp ai agent | People already building one. Status notices also start runs, which changes the real price |
 
 The five posts of 26 December are for owners who already want a tool. The five industry posts cover the industries Google suggests first after "whatsapp chatbot for": healthcare and appointment booking, e-commerce, real estate, restaurants and education. Each one ends its set-up steps with a sign-up box, and its `cta` in `src/lib/blog.ts` names the reader's business in the panel under the post.
 
@@ -26,7 +31,12 @@ The five posts of 26 December are for owners who already want a tool. The five i
 
 - **Meta's fees:** Meta may change rates every quarter. Update `src/app/(main)/blog/_parts/rates.ts` from the USD rate card on [Meta's pricing page](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing), and the 2027 answer in `_posts/chatbot-cost.tsx`.
 - **Platform prices:** WATI, Interakt, respond.io and AiSensy, in `_posts/chatbot-cost.tsx`, and "from about $55 a month" in `_posts/ecommerce.tsx`. The free plans and prices of nine tools in `_posts/wati-alternative.tsx`, and WATI's $49 in its answer in `src/lib/blog.ts`. ManyChat's page refused automated reading, so its prices come from Featurebase.
-- **Meta Business Agent:** who can use it, the free limit and the paid plans Meta announced for "the coming months", in `_posts/ai-agent-not-showing.tsx`, `_posts/automate-messages.tsx` and `blog.ts`. Rewrite the first one if Meta opens it to everyone.
+- **Meta One:** the four plan prices, the unpublished free limit and the $2 per million tokens, in `_posts/meta-agent-pricing.tsx`, `_posts/ai-agent-not-showing.tsx`, `_posts/multiple-users.tsx` and `blog.ts`. The linked devices per plan (6, 8 and 10) are Jon Loomer’s figures, not Meta’s.
+- **n8n:** €20 and €50 a month and the runs in each plan, in `_posts/n8n-agent.tsx` and `blog.ts`. The four runs per message are one forum user’s count.
+- **Salon receptionists:** Fresha’s dollar prices come from comparison guides, because its page shows the visitor’s currency. Also GlossGenius and Goodcall, in `_posts/salons.tsx` and `blog.ts`.
+- **Booking pages:** what Google Calendar, Calendly and Zoho Bookings give for $0, in `_posts/appointment-booking.tsx`.
+- **Shared numbers:** four linked devices, 10 with multi-agent, 14 and 30 days, and TimelinesAI’s $35, in `_posts/multiple-users.tsx`.
+- **Meta Business Agent:** who can use it and the free limit, in `_posts/ai-agent-not-showing.tsx`, `_posts/automate-messages.tsx` and `blog.ts`. Rewrite the first one if Meta opens it to everyone.
 - **AI phone receptionists:** the prices of five services in `_posts/tradesmen.tsx`, and "from £29 a month" in `blog.ts`. Ofcom publishes a new Online Nation each December: update the 92%. Checkatrade's and Ofcom's sites refused automated reading, so those figures were checked through search results.
 - **WhatsApp ads:** the 24% lower cost per lead, the countries without the Leads goal and the pre-filled message menu, in `_posts/lead-generation.tsx`.
 - **ChatGPT countries:** [OpenAI's help page](https://help.openai.com/en/articles/10193193-1-800-chatgpt-calling-and-messaging-chatgpt-with-your-phone) lists where it works.

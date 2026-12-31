@@ -109,7 +109,7 @@ Never agree to a discount or a refund. Say you will pass it on.`}
             head={["", "Meta Business Agent", "Wapnex"]}
             rows={[
               ["Who can use it", "“Select businesses” in “limited countries”", "Any business on WhatsApp or WhatsApp Business"],
-              ["Price", "Free to start, up to a limit. Meta says paid plans are coming", "Free, with no limit on replies"],
+              ["Price", "Free up to a limit, then Meta One plans from $14.99 a month", "Free, with no limit on replies"],
               ["What it answers from", "Your public profiles, website and catalog", "The text, files and website you add"],
               ["When a person is needed", "Hands the chat over in the app", "Sends you a WhatsApp alert with the details, and can stop replying"],
               ["Your other linked devices", "Disconnected when you switch it on", "Stay linked. Wapnex uses one of the four places"],
@@ -158,7 +158,7 @@ Never agree to a discount or a refund. Say you will pass it on.`}
     },
     {
       q: "Is the AI agent in WhatsApp Business free?",
-      a: "It is free to start, up to a limit WhatsApp doesn’t publish. In June 2026 Meta said businesses would get it through paid subscriptions “in the coming months”.",
+      a: <>It is free up to a limit WhatsApp doesn’t publish. After that, Meta One plans start at $14.99 a month. See <Link href="/blog/meta-business-agent-pricing">what Meta Business Agent costs</Link>.</>,
     },
     {
       q: "Does the AI agent work with Android and iPhone?",
@@ -174,6 +174,7 @@ Never agree to a discount or a refund. Say you will pass it on.`}
     { title: "Meta: Be there for every customer with Meta Business Agent (3 June 2026)", url: "https://about.fb.com/news/2026/06/meta-business-agent/" },
     { title: "WhatsApp Help Center: About using Meta Business Agent to chat with customers", url: "https://faq.whatsapp.com/291930066973116" },
     { title: "WhatsApp Help Center: About using Meta Business Agent with Meta One", url: "https://faq.whatsapp.com/2112106596314330" },
+    { title: "Meta: Introducing Meta One (September 2026)", url: "https://about.fb.com/news/2026/09/introducing-meta-one-subscription-service/" },
     { title: "WhatsApp Help Center: About linked devices", url: "https://faq.whatsapp.com/378279804439436" },
   ],
 };

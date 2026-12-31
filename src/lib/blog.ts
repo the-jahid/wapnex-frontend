@@ -3,11 +3,81 @@ export const blog = {
   path: "/blog",
   title: "WhatsApp AI guides for small businesses",
   description:
-    "Short answers on using AI on WhatsApp for clinics, real estate, restaurants, trades, shops and schools, plus leads, orders, costs and Meta's AI, with sources.",
+    "Short answers on using AI on WhatsApp for clinics, salons, real estate, restaurants, trades, shops and schools, plus bookings, leads, costs and Meta's AI.",
 };
 
 /** `cta` is the heading of the sign-up panel under the post, when it should name the reader's business. */
 export const posts = [
+  {
+    slug: "meta-business-agent-pricing",
+    title: "Meta Business Agent pricing: is it free on WhatsApp?",
+    seoTitle: "Meta Business Agent pricing: is it free on WhatsApp?",
+    description:
+      "Meta Business Agent is free up to a limit Meta doesn’t publish. See the Meta One plan prices, the API cost per message and how to get AI replies with no limit.",
+    answer:
+      "Meta Business Agent is free in the WhatsApp Business app until you reach a limit, and Meta doesn’t publish how many replies that is. After that you wait for the limit to refresh or pay for a Meta One plan, from $14.99 a month. On the WhatsApp Business API, Meta charges $2 per million tokens, about 4 to 5 cents a message. If you want AI replies without a limit, Wapnex is free on the number you already use, with no Meta API key.",
+    category: "Pricing",
+    published: "2026-12-31",
+    updated: "2026-12-31",
+    cover: "Meta One plans from $14.99 to $499 a month next to a robot offering AI replies for $0 with no limit",
+    cta: "Get AI replies on WhatsApp with no limit, 100% free",
+  },
+  {
+    slug: "whatsapp-appointment-booking",
+    title: "WhatsApp appointment booking: 4 free ways to set it up",
+    seoTitle: "WhatsApp appointment booking: 4 free ways to set it up",
+    description:
+      "Take bookings on WhatsApp for free with an AI agent, a Google Calendar link or both. Steps, a reminder rule and messages to confirm, move and refill visits.",
+    answer:
+      "You can take appointments on WhatsApp for free in two main ways. Send a booking link, such as Google Calendar’s free booking page, and the customer picks a time. Or let an AI agent answer the question, collect the service, day and time, and send you the request to confirm. Wapnex does the second one free on your existing number, with no Meta API key, and can send a reminder the day before. You can also combine them, so the AI answers first and then sends your link.",
+    category: "Bookings",
+    published: "2026-12-31",
+    updated: "2026-12-31",
+    cover: "A customer asks for a dog groom on Friday, the AI collects the details, and the booking request waits for a yes",
+    cta: "Take bookings on WhatsApp with AI, 100% free",
+  },
+  {
+    slug: "ai-receptionist-for-salons",
+    title: "Free AI receptionist for salons: answer clients while your hands are full",
+    seoTitle: "Free AI receptionist for salons, nail bars and spas",
+    description:
+      "Let AI answer your salon’s WhatsApp: prices, opening hours and appointment requests, day and night. Free setup, instructions to copy and a price comparison.",
+    answer:
+      "An AI receptionist answers clients while you’re cutting, colouring or doing nails. It shares prices and opening hours, asks what you need to know before an appointment and sends you the request to confirm. Most charge every month: Fresha’s costs $29.95 per location for messages and GlossGenius’s costs $50, both on top of their plans. Wapnex is free and works on the WhatsApp number your clients already message, with no Meta API key. It doesn’t answer phone calls.",
+    category: "Salons",
+    published: "2026-12-31",
+    updated: "2026-12-31",
+    cover: "A client asks about balayage at 9:40 PM, and the AI sends the appointment request with a photo to the stylist",
+    cta: "Make your salon’s AI receptionist, 100% free",
+  },
+  {
+    slug: "whatsapp-business-multiple-users",
+    title: "WhatsApp Business with multiple users: how to share one number",
+    seoTitle: "WhatsApp Business multiple users: how to share one number",
+    description:
+      "Up to five devices can share a WhatsApp Business number for free, and 10 with a paid plan. Set-up steps, house rules to copy and how AI can cut the workload.",
+    answer:
+      "Yes, several people can use one WhatsApp Business number. The free app works on one phone and up to four linked devices, such as computers or a second phone, and everyone sees the same chats. Up to 10 devices, with chats assigned by name, needs a paid Meta Verified or Meta One plan. If you only need more people because there are too many messages, let AI answer the routine ones. Wapnex does that free, uses one linked place and sends each request to the right person.",
+    category: "Teams",
+    published: "2026-12-31",
+    updated: "2026-12-31",
+    cover: "One WhatsApp number shared by a phone, two computers and a robot that sends orders and problems to the right person",
+    cta: "Let AI answer the routine messages, 100% free",
+  },
+  {
+    slug: "n8n-whatsapp-ai-agent",
+    title: "n8n WhatsApp AI agent: what it costs, what breaks and a no-code way",
+    seoTitle: "n8n WhatsApp AI agent: cost, setup and a free no-code way",
+    description:
+      "An n8n WhatsApp AI agent needs a Meta app, the paid API and a server or plan. See the monthly cost, five things that break it and a free way with a QR code.",
+    answer:
+      "You can build a WhatsApp AI agent in n8n, but it isn’t free to run. You need a Meta app on the WhatsApp Business API, an AI model, and n8n on your own server or on n8n Cloud, from €20 a month billed yearly. Meta also charges for replies after the first 1,000 a month. Choose n8n if a message has to start a long workflow. If you want AI to answer customers, Wapnex does it free: scan a QR code, with no Meta API key, and let it call n8n only when it needs data.",
+    category: "Automation",
+    published: "2026-12-31",
+    updated: "2026-12-31",
+    cover: "Five n8n workflow steps from a Meta app to an AI model, next to a robot and the single QR code that replaces them",
+    cta: "Skip the workflow and get a free WhatsApp AI agent",
+  },
   {
     slug: "free-wati-alternative",
     title: "Free WATI alternative: what 10 WhatsApp tools really give you for $0",
@@ -32,7 +102,7 @@ export const posts = [
       "If there is no AI agent under Tools in your WhatsApp Business app, Meta hasn’t offered it to your business yet. WhatsApp says Meta Business Agent is “only available in limited countries to select businesses”, and that this isn’t a problem with your account. You can ask for updates, but there is no date. To get AI replies today, link your number to a free AI agent such as Wapnex with a QR code. There is no waitlist and you need no Meta API key.",
     category: "WhatsApp Business",
     published: "2026-12-26",
-    updated: "2026-12-26",
+    updated: "2026-12-31",
     cover: "A Tools menu with a question mark where the AI agent should be, and a robot offering to answer customers today",
     cta: "Get your WhatsApp AI agent today, 100% free",
   },
