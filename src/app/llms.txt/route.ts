@@ -3,6 +3,7 @@ import { blogEs, postPathEs, postsEs } from "@/lib/blog-es";
 import { blogMx, postPathMx, postsMx } from "@/lib/blog-mx";
 import { blogNg, faqsNg, postPathNg, postsNg } from "@/lib/blog-ng";
 import { blogPt, postPathPt, postsPt } from "@/lib/blog-pt";
+import { freeTools, toolPath, toolsIndex } from "@/lib/free-tools";
 import { homeEs } from "@/lib/home-es";
 import type { LocalHome } from "@/lib/home-local";
 import { homeMx } from "@/lib/home-mx";
@@ -70,6 +71,12 @@ ${useCases.map((u) => `- **${u.title}:** ${u.text}`).join("\n")}
 
 ${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
 
+## Free WhatsApp tools
+
+Free to use in the browser, with no sign-up. Index: ${site.url}${toolsIndex.path}
+
+${freeTools.map((tool) => `### [${tool.name}](${site.url}${toolPath(tool)})\n\n${tool.answer}`).join("\n\n")}
+
 ## Guides
 
 ${posts.map((post) => `### [${post.title}](${site.url}${postPath(post)})\n\n${post.answer}`).join("\n\n")}
@@ -124,6 +131,7 @@ ${questions(homeMx)}
 - [Pricing](${site.url}/#pricing)
 - [Comparison](${site.url}/#compare)
 - [FAQ](${site.url}/#faq)
+- [Free WhatsApp tools](${site.url}${toolsIndex.path})
 - [Blog](${site.url}${blog.path})
 - [Guides for Nigeria](${site.url}${blogNg.path})
 - [Blog em português](${site.url}${blogPt.path})

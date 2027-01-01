@@ -4,6 +4,7 @@ import { blogEs, coverPathEs, postPathEs, postsEs } from "@/lib/blog-es";
 import { blogMx, coverPathMx, postPathMx, postsMx } from "@/lib/blog-mx";
 import { blogNg, coverPathNg, postPathNg, postsNg } from "@/lib/blog-ng";
 import { blogPt, coverPathPt, postPathPt, postsPt } from "@/lib/blog-pt";
+import { freeTools, toolPath, toolsIndex } from "@/lib/free-tools";
 import { aboutUrl } from "@/lib/schema";
 import { homeLanguages, homes, site } from "@/lib/site";
 
@@ -16,6 +17,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       alternates: { languages: homeLanguages },
     })),
     { url: aboutUrl, lastModified: site.lastUpdated },
+    {
+      url: site.url + toolsIndex.path,
+      lastModified: freeTools.map((tool) => tool.updated).sort().at(-1),
+    },
+    ...freeTools.map((tool) => ({ url: site.url + toolPath(tool), lastModified: tool.updated })),
     {
       url: site.url + blog.path,
       lastModified: posts.map((post) => post.updated).sort().at(-1),

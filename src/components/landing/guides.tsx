@@ -5,6 +5,7 @@ import { blogEs } from "@/lib/blog-es";
 import { blogMx } from "@/lib/blog-mx";
 import { blogNg } from "@/lib/blog-ng";
 import { blogPt } from "@/lib/blog-pt";
+import { freeTools, toolPath, toolsIndex } from "@/lib/free-tools";
 
 const otherBlogs = [blogNg, blogMx, blogEs, blogPt];
 
@@ -24,6 +25,20 @@ export function Guides() {
         ))}
       </nav>
     </GuideList>
+  );
+}
+
+/** The free tools, for visitors who aren't ready for a chatbot yet. */
+export function FreeTools() {
+  return (
+    <GuideList
+      id="tools"
+      eyebrow="Free tools"
+      title="Free WhatsApp tools"
+      intro="Help customers reach you on WhatsApp. No sign-up needed."
+      all={{ href: toolsIndex.path, label: "All tools" }}
+      items={freeTools.map((tool) => ({ href: toolPath(tool), title: tool.name, description: tool.intro }))}
+    />
   );
 }
 

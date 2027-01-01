@@ -31,9 +31,9 @@ import {
 import {
   normalizePhone,
   useIsPhone,
-  usePhoneNumberLib,
   WhatsAppLinkHelp,
 } from "@/components/phone-numbers/WhatsAppLinkHelp";
+import { usePhoneNumberLib } from "@/lib/phoneNumberLib";
 
 type IconName =
   | "grid"

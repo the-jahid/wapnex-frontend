@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ChatDemo } from "@/components/chat-demo";
 import { JsonLd } from "@/components/json-ld";
 import { Features } from "@/components/landing/features";
-import { Guides } from "@/components/landing/guides";
+import { FreeTools, Guides } from "@/components/landing/guides";
 import { Hero } from "@/components/landing/hero";
 import { LandingHeader } from "@/components/landing/landing-header";
 import { MotionPreferences } from "@/components/landing/motion-preferences";
@@ -104,6 +104,8 @@ export default function Home() {
           </Compare>
 
           <Questions eyebrow="FAQ" title="Frequently asked questions" faqs={faqs} />
+
+          <FreeTools />
 
           <Guides />
 

@@ -1,52 +1,8 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import { loadPhoneNumberLib, usePhoneNumberLib } from "@/lib/phoneNumberLib";
 import type { ApiPhoneNumber } from "@/lib/phoneNumbers";
-
-// libphonenumber is ~115 KB, and only linking a number by code needs it. It is
-// fetched when a form that takes a number appears (usePhoneNumberLib), so the
-// pages around that form (an agent with a number already, the numbers list)
-// don't download it, and it is in by the time anyone has typed a number.
-type PhoneNumberLib = typeof import("libphonenumber-js/min");
-
-let phoneNumberLib: PhoneNumberLib | null = null;
-let phoneNumberLibLoad: Promise<PhoneNumberLib | null> | null = null;
-const phoneNumberLibListeners = new Set<() => void>();
-
-// Resolves to null if the download fails (offline, a stale deploy); callers
-// then take the number as typed, as they do with one the library can't parse.
-function loadPhoneNumberLib(): Promise<PhoneNumberLib | null> {
-  phoneNumberLibLoad ??= import("libphonenumber-js/min").then(
-    (lib) => {
-      phoneNumberLib = lib;
-      phoneNumberLibListeners.forEach((notify) => notify());
-      return lib;
-    },
-    () => {
-      phoneNumberLibLoad = null; // The next form to appear tries again.
-      return null;
-    }
-  );
-  return phoneNumberLibLoad;
-}
-
-function subscribePhoneNumberLib(onLoad: () => void) {
-  phoneNumberLibListeners.add(onLoad);
-  return () => {
-    phoneNumberLibListeners.delete(onLoad);
-  };
-}
-
-/**
- * Starts fetching libphonenumber (once `load` is true), and re-renders with it
- * once it is in.
- */
-export function usePhoneNumberLib(load = true): PhoneNumberLib | null {
-  useEffect(() => {
-    if (load) void loadPhoneNumberLib();
-  }, [load]);
-  return useSyncExternalStore(subscribePhoneNumberLib, () => phoneNumberLib, () => null);
-}
 
 // WhatsApp closes a login's socket when its QR codes run out — 60s, then five
 // more of 20s — and a pairing code dies with it.

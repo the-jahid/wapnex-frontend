@@ -1,38 +1,9 @@
-import { ImageResponse } from "next/og";
-import { MetadataLogo } from "@/components/metadata-logo";
+import { socialImage } from "@/components/social-image";
 
 export function GET() {
-  return new ImageResponse(
-    (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          padding: 72,
-          background: "linear-gradient(135deg, #ecfdf5 0%, #ffffff 45%, #d1fae5 100%)",
-          color: "#0f172a",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          <MetadataLogo size={72} />
-          <div style={{ fontSize: 44, fontWeight: 700 }}>Wapnex</div>
-        </div>
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2 }}>
-            Free WhatsApp AI Chatbot Maker
-          </div>
-          <div style={{ marginTop: 28, fontSize: 34, color: "#047857" }}>
-            No Meta API key · No coding · 100% free
-          </div>
-        </div>
-        <div style={{ display: "flex", fontSize: 26, color: "#475569" }}>
-          Scan a QR code and let AI answer your WhatsApp customers 24/7
-        </div>
-      </div>
-    ),
-    { width: 1200, height: 630 },
-  );
+  return socialImage({
+    title: "Free WhatsApp AI Chatbot Maker",
+    line: "No Meta API key · No coding · 100% free",
+    foot: "Scan a QR code and let AI answer your WhatsApp customers 24/7",
+  });
 }

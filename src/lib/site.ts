@@ -42,12 +42,14 @@ export const nav = [
   { href: "/#pricing", label: "Pricing" },
   { href: "/#compare", label: "Compare" },
   { href: "/#faq", label: "FAQ" },
+  { href: "/tools", label: "Free tools" },
   { href: "/blog", label: "Blog" },
   { href: "/about", label: "About" },
 ] as const;
 
-/** The header bar has room for six links. The other two stay in the phone menu and the footer. */
-export const barNav = nav.filter(({ label }) => label !== "Compare" && label !== "About");
+/** The header bar has room for six links. The others stay in the phone menu and the footer. */
+const notInBar: readonly string[] = ["Use cases", "Compare", "About"];
+export const barNav = nav.filter(({ label }) => !notInBar.includes(label));
 
 /** The home page in each language. They say the same things, so each one names the others as its alternates. */
 export const homes = [
